@@ -32,6 +32,7 @@ h2,h3,h1,p{margin:0}h3{font-size:clamp(15px,1.32vw,22px);letter-spacing:1px;colo
 #actions{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:1fr 1fr;flex:1;gap:4px;min-height:0}
 #actions button{display:flex;align-items:center;justify-content:center;gap:5px;padding:2px;min-width:0;position:relative;font-size:13px;line-height:1.4}
 #actions img{width:43%;height:90%;object-fit:contain}#actions small{display:block;color:#f4c675;font-size:11px}
+#actions button[aria-pressed="true"]{border-color:var(--gold);box-shadow:inset 0 -3px var(--gold);color:var(--gold);background:#3a3023}
 #actions button.locked{filter:grayscale(.78);color:#8a9ba4}
 #actions b{color:#9fbcc5;font-size:20px}
 #command{display:flex;flex-direction:column;gap:5px;width:clamp(132px,12.3vw,214px);border-left:1px solid var(--line);padding-left:10px}
@@ -133,6 +134,12 @@ h1{font-size:clamp(50px,6.8vw,116px);color:#f5f0dc;letter-spacing:.095em;font-we
 #mapBox.expanded:before{position:absolute;left:0;bottom:100%;width:100%;background:#13242f;color:#a9fcdf;padding:10px;content:"战略地图　 /　 左键定位　·　右键下令　·　金环为富矿　·　Tab 收起";font-size:14px}
 #mapBox.expanded #mini{image-rendering:auto}
 #settings label{min-width:0}
+#settings label:has(#mode){flex:1.27}
+#settings #victoryLabel{flex:1.1}
+#settings label:has(#level){flex:.65}
+#settings select:disabled{opacity:.68}
+@media(max-width:1180px){#settings{left:3vw;right:3vw;gap:6px}#begin{min-width:14vw;letter-spacing:2px}#settings label:has(#fieldSize){flex:1.16}}
+@media(max-width:960px){#settings{display:grid;grid-template-columns:1.1fr 1.25fr 1fr 1fr;gap:6px 10px;padding-top:10px}#settings select{display:block;margin-top:2px}#settings #begin{grid-column:span 2;height:45px}#stamp{display:none}#legend{bottom:30vh}}
 #brand .kicker{color:#a8e7da;letter-spacing:2px}
 #tabs button{padding:5px clamp(4px,.58vw,10px)}#tabs{overflow-x:auto;scrollbar-width:thin}
 #tabs button:last-of-type{color:#ffd381}
@@ -176,6 +183,7 @@ h1{font-size:clamp(50px,6.8vw,116px);color:#f5f0dc;letter-spacing:.095em;font-we
 <div id="nation"></div></section><div id="legend"></div>
 <div id="stamp"></div><div id="settings">
 <label>战场规模<select id="fieldSize"><option value="0">小型　88 × 60</option><option value="1" selected>中型　110 × 75</option><option value="2">大型　132 × 90</option><option value="3">超大型　176 × 120</option></select></label><label>作战模式<select id="mode"><option>先锋遭遇战</option><option>标准遭遇战</option><option>歼灭战</option><option>十二国远征</option><option>自由演练</option><option>桥头突击</option><option>练习场</option><option>双国联军 · 2 对 2</option><option>三国联军 · 3 对 3</option><option>四国联军 · 4 对 4</option><option>指挥训练</option></select></label>
+<label id="victoryLabel">胜利条件<select id="victory"></select></label>
 <label id="mapLabel">作战区域<select id="theatre"></select></label>
 <label id="foeLabel">敌对国家<select id="foe"></select></label>
 <label>敌军强度<select id="level"><option>新兵</option><option selected>常规</option><option>精锐</option></select></label>
@@ -3312,7 +3320,7 @@ function commandColumns(dt){
     }
     if(c.attack<=game.time){
       const threat=hq&&closest(hq,game.units,q=>q.team!==c.team&&seen(q,c.team)&&distance(q,hq)<331);
-      const p=game.posts[c.lane];const goal=threat||((c.wave%3===2||p.owner===c.team)?basepos(enemy(c.team)):p);
+      const p=game.posts[c.lane];const goal=threat||((!scoring()||c.wave%3===2||p.owner===c.team)?baseTarget(enemy(c.team),hq||p):p);
       groupOrder(units,'attackMove',v2(goal.x,goal.y));
       c.wave++;c.attack=game.time+32;if(c.wave%3===0)c.lane=(c.lane+1)%3
     }
@@ -3372,7 +3380,7 @@ function objectiveTick(dt){
 function tutorialTick(){
   const u=side(0);
   const tests=[u.mined>0,!!buildingOf(0,12),u.tech[0],game.grouped,game.postLesson,game.posts.some(p=>p.owner===0)];
-  const prompt=['观察采矿车往返，等待首批矿石交付','按 B，选择观测站并放在基地旁','点击观测站，研究相位锻造','按 F2 全选，再按 Ctrl + 1 编队','按 A，再点击小地图中央进军','守住任意一座中继站','训练完成，控制两站或攻破中枢'];
+  const prompt=['观察采矿车往返，等待首批矿石交付','按 B，选择观测站并放在基地旁',orderMode==='build'?'右键结束建造，再点击观测站研究相位锻造':'点击观测站，研究相位锻造','按 F2 全选，再按 Ctrl + 1 编队','按 A，再点击小地图中央进军','守住任意一座中继站','训练完成，控制两站或攻破中枢'];
   const index=tests.indexOf(false);
   game.objective=index<0?prompt[6]:'训练 '+(index+1)+' / 6　'+prompt[index];
   if(index<0)game.tutorial=false
@@ -5204,6 +5212,46 @@ function reserve(t){return game.units.filter(u=>u.team===t&&u.hp>0)}
 function byId(id){return game.index[id]}
 function side(t){return game.sides[t]}
 function centre(t){return byId(side(t).base)}
+const victoryRules={
+  standard:{name:'综合胜利',goal:'摧毁敌方主基地，或控制至少两站取得 170 分。'},
+  base:{name:'摧毁主基地',goal:'摧毁敌方中枢即胜，保护己方中枢。'},
+  bases:{name:'摧毁全部基地',goal:'摧毁敌方中枢和所有联军基地。联军基地是各援军的初始工厂。'},
+  buildings:{name:'摧毁全部建筑',goal:'摧毁敌方所有建筑，含工地和联军工厂。中枢失守后，地图标出该方剩余建筑。'}
+};
+// Legacy saves and campaign operations use match to encode the original rule.
+function victoryRule(){return game.victory||(game.match===2?'base':'standard')}
+function scoring(){return !game.practice&&victoryRule()==='standard'}
+function victoryText(){
+  if(game.practice)return '自由演练中，未设胜负条件。';
+  if(game.task)return '完成行动目标或摧毁敌方中枢。';
+  return victoryRules[victoryRule()].goal
+}
+function objectiveStructure(u,rule){
+  return u.kind===10||rule==='buildings'||rule==='bases'&&u.kind===11&&!!u.corps
+}
+function remainingObjectives(t,rule=victoryRule()){
+  let count=0;
+  for(const b of game.structures)if(b.team===t&&b.hp>0&&objectiveStructure(b,rule))count++;
+  return count
+}
+function baseTarget(t,from){
+  const hq=centre(t);
+  if(hq?.hp>0)return hq;
+  const rule=victoryRule();
+  return closest(from,game.structures,b=>b.team===t&&b.hp>0&&objectiveStructure(b,rule))||basepos(t)
+}
+function objectiveDestroyed(u,t){
+  const rule=victoryRule();
+  if(game.practice||!objectiveStructure(u,rule))return;
+  const left=remainingObjectives(u.team,rule);
+  if(!left){
+    endMatch(t,rule==='bases'?'敌方全部基地被摧毁':rule==='buildings'?'敌方全部建筑被摧毁':'敌方中枢被摧毁');
+    return
+  }
+  if(u.kind===10||rule==='bases'){
+    note((u.team?'敌方':'我方')+(u.kind===10?'中枢':'联军基地')+'被摧毁，剩余 '+left+' 座'+(rule==='bases'?'基地':'建筑'),u.x,u.y)
+  }
+}
 function buildingOf(t,k){return game.units.find(u=>u.team===t&&u.kind===k&&u.hp>0&&!u.build)}
 function spawn(team,kind,x,y,build=0){
   const d=T[kind],id=++game.uid,u={id,x,y,team,kind,build,angle:team?PI-.68:.68,aim:team?PI-.68:.68,
@@ -5231,7 +5279,7 @@ function updateStats(t){
   s.online=s.energy>=s.load
 }
 function battle(config={}){
-  worldSize(config);grid=null;game={legacy:!!(config.run||config.tutorial),size:scales.indexOf(stretch),structures:[],map:config.map||0,level:config.level??1,practice:!!config.practice,match:config.match||0,uid:0,time:0,ended:null,units:[],index:{},ore:[],posts:[],sides:[],round:0,bullets:[],events:[],areas:[],notes:[],cleared:{},seed:195,brain:1,assault:[130,95,65][config.level??1]};
+  worldSize(config);grid=null;game={legacy:!!(config.run||config.tutorial),size:scales.indexOf(stretch),structures:[],map:config.map||0,level:config.level??1,practice:!!config.practice,victory:config.run||config.tutorial||config.practice?undefined:config.victory,match:config.match||0,uid:0,time:0,ended:null,units:[],index:{},ore:[],posts:[],sides:[],round:0,bullets:[],events:[],areas:[],notes:[],cleared:{},seed:195,brain:1,assault:[130,95,65][config.level??1]};
   for(let y of sector().lanes)game.posts.push({...v2(cut(0,y),y),owner:-1,progress:0});
   for(let t of [0,1]){
     let s={faction:t?(config.enemy??1):(config.faction??0),base:0,cash:config.practice?8888:790,tech:Array(tech.length).fill(false),score:0,charge:config.practice?100:48,kills:0,mined:0,spent:0};
@@ -5324,11 +5372,15 @@ function cancel(u,index){
   let q=u?.queue[index];if(!q)return;
   side(u.team).cash+=floor(q.cost*q.left/q.total);u.queue.splice(index,1);updateStats(u.team)
 }
+const singleStructure=d=>!!(d.landmark||d.industry);
+function atStructureLimit(t,k){
+  return singleStructure(T[k])&&game.structures.some(q=>q.kind===k&&q.team===t&&q.hp>0)
+}
 function canBuild(t,k,p){
   const d=T[k],s=side(t);
   if(d.country!=null&&d.country!==s.faction)return '非本国建筑';
   if(d.landmark&&!s.tech[0])return '需要相位锻造';
-  if((d.landmark||d.industry)&&game.structures.some(q=>q.kind===k&&q.team===t&&q.hp>0))return '此设施限建一座';
+  if(atStructureLimit(t,k))return '此设施限建一座';
   if(s.cash<d.cost)return '矿石不足';
   if(!inWorld(p.x,p.y,d.r+18)||ground(p.x,p.y).water||ground(p.x,p.y).cliff)return '需要平整陆地';
   if(!game.practice&&mem[t][cell(p.x,p.y)]!==2)return '需要当前视野';
@@ -5644,7 +5696,7 @@ function hit(q,damage,t,weapon,src){
     if(game.task&&!t&&d.building)game.task.buildings++;
     if(side(t).plants?.salvage&&!q.ttl&&!d.building)side(t).cash+=round(d.cost*.12);
     awardKill(src);side(t).kills++;event('kill',q,{z:typeof altitude==='function'?altitude(q)+above(q)*.38:undefined,r:d.r,team:q.team,id:q.kind,air:isAir(q)});
-    if(q.kind===10)endMatch(t,'敌方中枢被摧毁');
+    if(d.building)objectiveDestroyed(q,t);
   }
 }
 function blast(p,t,r,damage,weapon,src,air=false){
@@ -5928,8 +5980,10 @@ function occupyPosts(dt){
   for(let t of [0,1]){
     let s=side(t),count=game.posts.filter(q=>q.owner===t&&!q.contested).length;
     s.charge=min(100,s.charge+dt*(upgrade(s,8)?1.02:.57)*(s.faction===8?1.35:1));s.cash+=dt*1.3;
-    if(count>=2&&game.match!==2)s.score+=dt*(count===3?1.75:1);
-    if(s.score>=170)endMatch(t,'中继控制达到 170 点');
+    if(count>=2&&scoring()){
+      s.score+=dt*(count===3?1.75:1);
+      if(s.score>=170)endMatch(t,'中继控制达到 170 点')
+    }
   }
 }
 function endMatch(winner,reason){
@@ -5967,7 +6021,7 @@ function tick(dt){
 ;
 'use strict';
 function think(){
-  let t=1,s=side(t),hq=centre(t);if(!hq)return;
+  let t=1,s=side(t),hq=centre(t)||game.structures.find(b=>b.team===t&&!b.corps&&!b.build)||baseTarget(t,basepos(t));
   const owned=reserve(t).filter(u=>!u.corps),workers=owned.filter(u=>info(u).worker);
   const army=owned.filter(u=>!info(u).building&&!info(u).worker&&!u.parent&&!u.ttl);
   const know=game.units.filter(u=>!u.team&&seen(u,1));
@@ -5998,7 +6052,7 @@ function think(){
     return false
   };
   const has=id=>owned.some(a=>a.kind===id),mill=buildingOf(1,11),lab=buildingOf(1,12),ap=buildingOf(1,14);
-  if(workers.length<[3,4,5][game.level]&&!hq.queue.length)enqueue(hq,19);
+  if(hq.kind===10&&workers.length<[3,4,5][game.level]&&!hq.queue.length)enqueue(hq,19);
   if(!has(11))build(11,[[-35,-185]]);
   else if(s.energy-s.load<11&&!owned.some(a=>a.kind===17&&a.build))build(17,[[165,35],[129,-228]]);
   else if(s.cap-s.used<5&&!owned.some(a=>a.kind===15&&a.build)&&s.cap<96)build(15,[[-142,197],[-231,-158]]);
@@ -6053,13 +6107,13 @@ function think(){
     let wave=s.wave||0;s.wave=wave+1;
     const weight=p=>(s.routeRisk?.[game.posts.indexOf(p)]||0)+(s.lastLane===p.y?231:0)+(p.owner===0?-115:0);
     const posts=game.posts.filter(q=>q.owner!==1&&!q.closed).sort((a,b)=>weight(a)-weight(b));
-    const push=wave%3===2||!posts.length||game.match===2||game.time>285;
+    const push=wave%3===2||!posts.length||!scoring()||game.time>285;
     const pick=posts[game.level===0?wave%max(1,posts.length):0];
     s.lastLane=pick?.y;s.pushed=game.time;s.forceSize=army.length;
-    let goal=push?basepos(0):pick;
+    let goal=push?baseTarget(0,hq):pick;
     let force=army.filter(z=>!z.inTransit&&!(info(z).engineer&&z.mode==='move')&&!(z.fallBack>game.time)&&z.mode!=='escort'&&(!incident||distance(z,hq)>310||army.length>7));
     let raiders=force.filter(u=>isAir(u)||info(u).hover);
-    if(raiders.length>=2&&push&&game.level>0){
+    if(raiders.length>=2&&push&&game.level>0&&centre(0)){
       groupOrder(raiders,'move',v2(579,327*stretch));groupOrder(raiders,'attackMove',v2(189,MH/2+160),0,true);
       force=force.filter(u=>!raiders.includes(u))
     }
@@ -6604,6 +6658,15 @@ function strategyHUD(){
  }
 }
 function strategicMap(a,b){
+ const rule=victoryRule();
+ if(!game.practice&&!game.legacy&&rule!=='standard'){
+   for(const u of game.structures){
+     if(u.hp<=0||!objectiveStructure(u,rule)||rule==='buildings'&&u.kind!==10&&centre(u.team))continue;
+     const x=u.x*a,y=u.y*b,r=u.kind===10?6:rule==='bases'?4.8:3;
+     mg.strokeStyle=u.team?'#ff8466':'#9affe6';mg.lineWidth=1;
+     mg.beginPath();mg.moveTo(x,y-r);mg.lineTo(x+r,y);mg.lineTo(x,y+r);mg.lineTo(x-r,y);mg.closePath();mg.stroke()
+   }
+ }
  for(const s of game.spans)line(mg,(s.x-s.half)*a,s.y*b,(s.x+s.half)*a,s.y*b,'#5edfd6',2);
  if(mapOpen()||buildKind===263&&orderMode==='build')for(const p of pontoons()){
     const x=p.x*a,y=p.y*b;
@@ -7849,7 +7912,7 @@ function setOrder(mode){
   orderMode=mode;voice('select')
 }
 function selectAll(){const t=game.practice?byId(selected[0])?.team||0:0;selection(reserve(t).filter(q=>controlsUnit(q)&&!info(q).building&&!info(q).worker&&!q.parent).map(q=>q.id),true)}
-function home(){const hq=centre(0)||basepos(0);camera.x=hq.x+99;camera.y=hq.y;selection([hq.id])}
+function home(){const hq=centre(0)||game.structures.find(b=>b.team===0&&!b.corps)||baseTarget(0,basepos(0));camera.x=hq.x+99;camera.y=hq.y;selection([hq.id])}
 function jump(q){if(!q)return;camera.x=q.x;camera.y=q.y}
 function moveGroup(mode,p,target=0,add=false){
   const list=mineSelected();if(!list.length)return;
@@ -7888,13 +7951,18 @@ function command(mode){
     uiKey=''
   }else setOrder(mode)
 }
+function buildName(k){return k===11?factions[side(0).faction].factory:T[k].name}
 function renderActions(){
   const s=side(0),list=mineSelected(),u=list[0],el=$('actions'),d=u&&info(u);
   if(el.dataset.panel!==String(panel)){el.scrollTop=0;el.dataset.panel=panel}
   el.replaceChildren();$('tip').hidden=true;
-  for(let [i,title] of ['指令','建造 B','工厂','空港','科技','设施','船坞','战区','战略 T'].entries()){
+  for(let [i,title] of ['指令','建造','工厂','空港','科技','设施','船坞','战区','战略'].entries()){
     let b=$('tabs').children[i];if(b){b.className=i===panel?'active':'';continue}
     b=document.createElement('button');b.textContent=title;b.className=i===panel?'active':'';
+    if(i===1||i===8){
+      const key=i===1?'B':'T';
+      b.title=title+'（快捷键 '+key+'）';b.setAttribute('aria-keyshortcuts',key)
+    }
     b.onclick=()=>{panel=i;orderMode='';uiKey='';b.blur()};$('tabs').append(b)
   }
   if(!$('tabs').querySelector('small')){const short=document.createElement('small');$('tabs').append(short)}
@@ -7902,7 +7970,7 @@ function renderActions(){
   const add=(txt,face,sub,hint,action,locked=false)=>{
     const b=document.createElement('button');b.innerHTML=face+'<div>'+txt+(sub?'<small>'+sub+'</small>':'')+'</div>';
     if(typeof locked==='function')b.unavailable=locked;else b.className=locked?'locked':'';b.setAttribute('aria-label',txt);tooltip(b,hint);
-    b.onclick=e=>{b.blur();$('tip').hidden=true;action(e);uiKey=''};el.append(b)
+    b.onclick=e=>{b.blur();$('tip').hidden=true;action(e);uiKey=''};el.append(b);return b
   };
   const production=(q,k)=>{
     const x=T[k],why=()=>queueReason(q,k);add(x.name,icon(k),'◆ '+x.cost,()=>detail(k)+(why()?'<br>'+why():'')+'<br>Shift 点击连续生产，最多 5 个',e=>{
@@ -7911,8 +7979,14 @@ function renderActions(){
     },why)
   };
   function buildBtn(k){
-    const x=T[k];
-    add(k===11?factions[s.faction].factory:x.name,icon(k),'◆ '+x.cost,detail(k)+(x.landmark?'<br>需要相位锻造 · 限建一座':'')+'<br>左键放置，右键取消',()=>{buildKind=k;setOrder('build')},()=>s.cash<x.cost||x.landmark&&!s.tech[0]||x.landmark&&game.structures.some(q=>q.kind===k&&q.team===0))
+    const x=T[k],single=singleStructure(x),active=orderMode==='build'&&buildKind===k;
+    const hint=detail(k)+(x.landmark?'<br>需要相位锻造':'')+(single?'<br>限建一座':'<br>左键可连续放置')+'，右键或 Esc 取消';
+    const btn=add(buildName(k),icon(k),'◆ '+x.cost,hint,()=>{
+      if(active){orderMode='';return}
+      if(atStructureLimit(0,k)){note('此设施限建一座');return}
+      buildKind=k;setOrder('build')
+    },()=>s.cash<x.cost||x.landmark&&!s.tech[0]||atStructureLimit(0,k));
+    btn.setAttribute('aria-pressed',String(active))
   }
   if(panel===8){
     for(const k of frontKinds)buildBtn(k)
@@ -7925,7 +7999,7 @@ function renderActions(){
     for(const k of [factions[s.faction].wonder,...districtIds])buildBtn(k)
   }else if(panel>1){
     const kind=[0,0,11,14,12,0,200][panel],q=producer(kind);
-    if(!q){buildBtn(kind);return}
+    if(!q||orderMode==='build'&&buildKind===kind){buildBtn(kind);return}
     if(panel===4){
       tech.forEach((x,k)=>{
         if(x.country!=null&&x.country!==s.faction)return;
@@ -7946,7 +8020,7 @@ function renderActions(){
     if(u&&d.building){
       add('集结点','<b>⚑</b>','右键','新部队生产后自动前往集结点',()=>setOrder('rally'));
       add(u.repairing?'停止维修':'维修','<b>＋</b>','3 ◆/秒','每秒修复 27 耐久。受击时暂停。',()=>command('repair'));
-      add('扩建','<b>▤</b>','B','放置新建筑',()=>panel=1)
+      add('扩建','<b>▤</b>','','放置新建筑（快捷键 B）',()=>panel=1)
     }else{
       const moves=[['move','移动','M','➤','遇袭可还击，保持原路线，不追敌'],['attackMove','攻击移动','A','⌖','行军时主动交战'],['hold','固守','D','▣','原地还击，不追击射程外的敌军'],['idle','停止','S','■','清空指令，遇袭时可短距离追击'],['patrol','巡逻','P','⇄','往返巡逻，沿途迎敌']];
       for(let [id,title,k,mark,desc] of moves)add(title,'<b>'+mark+'</b>',k,desc,()=>command(id));
@@ -7996,19 +8070,22 @@ function hud(refresh=true){
   const s=side(0),u=byId(selected[0]),n=mineSelected(),d=u&&info(u),cfg=factions[s.faction];
   hudText('cash',floor(s.cash));hudText('watt',s.load+'/'+s.energy);$('watt').style.color=s.online?'':'#ff805a';
   hudText('supply',s.used+'/'+s.cap);hudText('timer',clockText(game.time));hudText('flag',cfg.name);
-  hudPart('posts','<b style="color:var(--ice)">'+floor(s.score)+'</b>'+game.posts.map((p,i)=>'<i style="background:'+teamColor[p.owner<0?2:p.owner]+'">'+(i+1)+'</i>').join('')+'<b style="color:#ff896d">'+floor(side(1).score)+'</b>');
+  const rule=victoryRule(),countTargets=!game.practice&&!game.legacy&&rule!=='standard';
+  const value=t=>countTargets?remainingObjectives(t,rule):floor(side(t).score);
+  const caption=countTargets?'<span>'+(rule==='buildings'?'剩余建筑':'剩余基地')+'</span>':'';
+  hudPart('posts',caption+'<b style="color:var(--ice)">'+value(0)+'</b>'+game.posts.map((p,i)=>'<i style="background:'+teamColor[p.owner<0?2:p.owner]+'">'+(i+1)+'</i>').join('')+'<b style="color:#ff896d">'+value(1)+'</b>');
   hudPart('powerAlt','W　'+cfg.alt[0]);
   hudPart('power','<small>Q　'+floor(s.charge)+'%</small>'+cfg.power+'<i style="width:'+floor(s.charge)+'%"></i>');
   hudPart('notes',(game.objective?'<div class="op">'+game.objective+'</div>':'')+game.notes.filter(q=>game.time-q.t<5.5).map(q=>'<div>'+q.text+'</div>').join('')+(!s.online?'<div>电网过载 · 产速下降，炮塔停火</div>':''));
   if(game.practice)drillStatus();
-  const ins={lift:'左键标记已探明的着陆点',missile:'左键标记战略打击区域',altPower:'指定支援落点',escort:'点击需要护航或维修的友军',deploy:game.practice?'放置'+['我方','敌方','靶机'][drillSide]+' '+T[drillKind].name+' × '+drillAmount()+'　Shift 连放':'',build:'选择建筑落点',mine:'选择矿脉',attackMove:'选择进攻方向',move:'选择目的地',power:'指定视野内的战术落点',rally:'设置集结点',patrol:'选择巡逻终点'};
-  $('orderHint').hidden=!orderMode;if(orderMode)hudText('orderHint',(ins[orderMode]||'')+'　·　右键取消');
-  const key=[s.faction,panel,selected.join(','),n.length,s.online,s.cap,s.used,s.tech.join(''),u?.repairing,game.structures.filter(q=>!q.build).length,s.charge>=100,u?.queue.map(q=>q.kind)].join('|');
+  const ins={lift:'左键标记已探明的着陆点',missile:'左键标记战略打击区域',altPower:'指定支援落点',escort:'点击需要护航或维修的友军',deploy:game.practice?'放置'+['我方','敌方','靶机'][drillSide]+' '+T[drillKind].name+' × '+drillAmount()+'　Shift 连放':'',build:orderMode==='build'?buildName(buildKind)+(singleStructure(T[buildKind])?'　左键放置':'　左键连续放置'):'',mine:'选择矿脉',attackMove:'选择进攻方向',move:'选择目的地',power:'指定视野内的战术落点',rally:'设置集结点',patrol:'选择巡逻终点'};
+  $('orderHint').hidden=!orderMode;if(orderMode)hudText('orderHint',(ins[orderMode]||'')+(orderMode==='build'?'　·　右键或 Esc 取消':'　·　右键取消'));
+  const key=[s.faction,panel,orderMode==='build'?buildKind:'',selected.join(','),n.length,s.online,s.cap,s.used,s.tech.join(''),u?.repairing,game.structures.filter(q=>!q.build).length,s.charge>=100,u?.queue.map(q=>q.kind)].join('|');
   if(key!==uiKey){
     uiKey=key;renderActions();
     const el=$('info');
     if(!u&&game.practice)el.innerHTML='<h3>自由演练</h3><p>按 G 调出布兵面板。点击单位卡，再点地图放置。</p><p>双方部队均可选取，靶机不还击。</p>';
-    else if(!u)el.innerHTML='<h3>'+theatres[game.map].name+'</h3><p>摧毁敌方中枢'+(game.match!==2?'，或占据至少两站，积累 170 点控制分。':'。')+'</p><p>左键框选　右键指挥</p>';
+    else if(!u)el.innerHTML='<h3>'+theatres[game.map].name+'</h3><p>'+victoryText()+'</p><p>左键框选　右键指挥</p>';
     else if(n.length>1){
       let count={};for(let a of n)count[a.kind]=(count[a.kind]||0)+1;
       el.innerHTML='<h3>'+(u.team?'敌方 · ':'')+'编队　'+n.length+'</h3><p>'+Object.keys(count).map(k=>T[k].name+' ×'+count[k]).join('　')+'</p><p>Ctrl + 数字　保存编队</p>'
@@ -8044,7 +8121,8 @@ function groundClick(p,q,e){
   }
   if(orderMode==='build'){
     const u=construct(0,buildKind,p);
-    if(u&&!e.shiftKey){selection([u.id]);orderMode=''}return
+    if(u&&singleStructure(T[buildKind]))orderMode='';
+    return
   }
   if(orderMode==='power'||orderMode==='altPower'){
     if(summon(0,p,orderMode==='altPower'))orderMode='';else note('需要已探明的有效落点');return
@@ -8107,6 +8185,7 @@ function bindGame(){
   cv.onlostpointercapture=()=>drag=null;
   cv.onwheel=e=>{e.preventDefault();if(paused)return;camera.zoom=clamp(camera.zoom*(e.deltaY<0?1.15:1/1.15),.68,2.1);stageSize()};
   function miniClick(e){
+    if(e.button===2&&orderMode==='build'){orderMode='';return}
     const r=minimap.getBoundingClientRect(),p=v2((e.clientX-r.left)*MW/r.width,(e.clientY-r.top)*MH/r.height);
     if(e.button===2||orderMode)groundClick(p,null,e);else {jump(p);if(mapOpen())toggleMap(false)}
   }
@@ -8115,11 +8194,11 @@ function bindGame(){
   bind('speed',()=>{tempo=tempo===1?1.5:tempo===1.5?2:tempo===2?4:tempo===4?.75:1;$('speed').textContent=tempo+'×'});
   bind('audio',()=>{audioOn=!audioOn;$('audio').textContent=audioOn?'音效':'静音';voice('select')});
   tooltip($('power'),()=>factions[side(0).faction].tip);tooltip($('powerAlt'),()=>factions[side(0).faction].alt[4]+' 与 Q 共用战术能量。');
-  tooltip($('posts'),'地面作战单位占领中继站。控制两站每秒 +1 分，三站 +1.75 分。歼灭战只提供资源与充能。');
+  tooltip($('posts'),()=>victoryText()+'<br>地面部队可占领中继站。'+(scoring()?'两站每秒 +1 分，三站 +1.75 分。':'仅提供资源与充能，不计分。'));
   addEventListener('keydown',keyDown);addEventListener('keyup',e=>held.delete(e.code));
   addEventListener('blur',()=>{held.clear();drag=null;mouse.over=false;if(activeGame&&!paused)pauseGame()});
 }
-function keyDown(e){if(activeGame&&!paused&&e.code==="Escape"&&mapOpen()){e.preventDefault();toggleMap(false);return}
+function keyDown(e){if(activeGame&&!paused&&e.code==="Escape"&&mapOpen()&&orderMode!=='build'){e.preventDefault();toggleMap(false);return}
   if($('drill').contains(e.target)&&e.target.matches('input,select')){
     if(e.code==='Escape'||e.code==='Enter'){e.preventDefault();e.target.blur();if(e.code==='Enter'&&e.target===$('drillCount'))drillArm()}
     return
@@ -8506,16 +8585,29 @@ function choose(i){
   if($('foe').selectedIndex===i)$('foe').selectedIndex=(i+1)%factions.length;
   settings();artFrame(performance.now()/1000)
 }
+let requestedVictory='standard';
+function setVictoryOptions(m){
+  const el=$('victory'),locked=m===3?'任务目标':m===10?'指挥训练':m===4||m===6?'自由练习':'';
+  el.disabled=!!locked;
+  if(locked){el.replaceChildren(new Option(locked,''));el.title='本模式使用固定规则';return}
+  const team=m>=7&&m<=9;
+  const choices=Object.keys(victoryRules).filter(k=>(team||k!=='bases')&&(m!==2||k!=='standard'));
+  el.replaceChildren(...choices.map(k=>new Option(victoryRules[k].name,k)));
+  el.value=choices.includes(requestedVictory)?requestedVictory:'base';
+  el.title=victoryRules[el.value].goal
+}
 function settings(){
   let m=$('mode').selectedIndex,run=m===3,n=mission();
+  setVictoryOptions(m);
   $('theatre').disabled=$('foe').disabled=run;
   $('level').disabled=m===4||m===6;
   if(run){$('foe').selectedIndex=(chosen+1+n)%12;$('theatre').selectedIndex=operations[n][1]}
   $('begin').textContent=run?(progress().n>=operations.length?'重温终战':'远征 '+(n+1)+' / '+operations.length):'进入战区　›';
-  $('stamp').textContent=run?'第 '+(n+1)+' 战　/　'+operations[n][0]+'　·　'+operations[n][3]:['先锋战携带旗舰入场。控制两座中继站，或摧毁敌方中枢。','标准战从常规部队起步。研发科技并建立优势。','歼灭战只以中枢存亡定胜负。','', '全图全科技。按 G 自由布兵。','开局在中路交火，战术充能已满。按 Q 指定落点。','任意调配十二国部队，布置敌军与靶机，可暂停交战。','与一支电脑友军并肩作战，各国独立派出增援。','三个国家组成一方，共享视野与胜负。','八国分成两方，绿色标记为电脑友军。','跟随战场左上角的提示学习建造、研发和编队。'][m];
+  $('stamp').textContent=run?'第 '+(n+1)+' 战　/　'+operations[n][0]+'　·　'+operations[n][3]:['先锋战携带旗舰入场。','标准战从常规部队起步。研发科技并建立优势。','歼灭战中继站不计分。','', '全图全科技。按 G 自由布兵。','开局在中路交火，战术充能已满。按 Q 指定落点。','任意调配十二国部队，布置敌军与靶机，可暂停交战。','与一支电脑友军并肩作战，各国独立派出增援。','三个国家组成一方，共享视野与胜负。','八国分成两方，绿色标记为电脑友军。','跟随战场左上角的提示学习建造、研发和编队。'][m];
   const fixed=run||m===10,sz=$('fieldSize');sz.disabled=fixed;
   if(fixed){if(!sz.dataset.previous)sz.dataset.previous=sz.value;sz.value='0'}
   else if(sz.dataset.previous){sz.value=sz.dataset.previous;delete sz.dataset.previous}
+  if(!$('victory').disabled)$('stamp').textContent+='　'+$('victory').title;
   if(!fixed)$('stamp').textContent+='　'+theatres[$('theatre').selectedIndex].story;
   $('begin').title=run?operations[n][0]+' · '+operations[n][3]:theatres[$('theatre').selectedIndex].story
 }
@@ -8531,10 +8623,10 @@ function modal(title,content,buttons){
 }
 function guide(){
   modal('作战指南',
-    '<p><b>战略建设　T</b>　战略页可建 11 种设施。相位锻造解锁实验型兵工厂、反应堆和战略导弹井。工程车到河岸的青色标记旁修浮桥，双方都能通过。机场附近集结部队，点击机场的集结空运，再到已探明的落点左键下令。导弹井充能 88 秒，可打击已探明地区。反导中心自动保护周边 490 范围，断电时失效。</p><p><b>前线建设</b>　Tab 打开战略图，左键跳转、右键调兵。按 B 建造新设施。派工程车到外圈金环矿脉，先部署前线指挥站，再放置深钻井。近防棱镜能消解炮弹和火箭，连续齐射可耗尽电容。</p><p><b>01　建立补给</b>　两台矿车自动往返。按 H 回中枢追加矿车，B 放置建筑。信标塔扩充补给，风机供电。停电时生产减速、炮塔停火。点击队列可退还剩余工时对应的矿石。</p>'+
+    '<p><b>战略建设　T</b>　战略页可建 11 种设施。相位锻造解锁实验型兵工厂、反应堆和战略导弹井。工程车到河岸的青色标记旁修浮桥，双方都能通过。机场附近集结部队，点击机场的集结空运，再到已探明的落点左键下令。导弹井充能 88 秒，可打击已探明地区。反导中心自动保护周边 490 范围，断电时失效。</p><p><b>前线建设</b>　Tab 打开战略图，左键跳转、右键调兵。按 B 选择建筑，左键可连续放置，右键或 Esc 取消。限建一座的设施放置后自动收起预览。派工程车到外圈金环矿脉，先部署前线指挥站，再放置深钻井。近防棱镜能消解炮弹和火箭，连续齐射可耗尽电容。</p><p><b>01　建立补给</b>　两台矿车自动往返。按 H 回中枢追加矿车，B 放置建筑。信标塔扩充补给，风机供电。停电时生产减速、炮塔停火。点击队列可退还剩余工时对应的矿石。</p>'+
     '<p><b>02　生产与科技</b>　地面工厂与空运港只生产本国军备。右键设置集结点。在「战区」选防御与工业设施，观测站的相位锻造解锁国家地标和进阶兵种，继续研发裂境协议可量产旗舰。</p>'+
     '<p><b>03　指挥军团</b>　左键点选、框选或双击同类。右键移动或集火。A 攻击移动，M 移动，D 固守，S 停止，P 巡逻。闲置单位遇袭会短距离追击，移动和固守时只在射程内还击。对地武器需要防空支援。Shift 连令，Ctrl + 数字编组，双按数字定位，F2 全军。</p>'+
-    '<p><b>04　决战</b>　摧毁敌方中枢即胜。先锋与标准战中也可派地面部队守住两站，先取 170 分。Q 在视野内施放国家战术，F 切换折戟形态。先锋开局自带旗舰。</p>'+
+    '<p><b>04　决战</b>　开局选择胜利条件。综合胜利可摧毁主基地或抢占两站取得 170 分。其余规则不计分，可指定摧毁主基地、联军全部基地或全部建筑。地图上的菱形标记进攻目标。Q 在视野内施放国家战术，F 切换折戟形态。先锋开局自带旗舰。</p>'+
     '<p><b>05　护航与战场</b>　E 点击友军护航，工程车会自动抢修。选轻车右键运输艇登船，选船按 U 卸载。在峡湾桥头，工程车按 X 断桥或修复。地面部队靠近中立设施 5 秒可接管。J 筛出伤员，K 筛出防空，滚动指令面板查看更多。W 施放第二战术，与 Q 共用能量。击破 2、4、7 个目标可晋升。</p>'+
     '<p><b>06　视角</b>　中键拖动、方向键、推边或点小地图。滚轮缩放，空格跳到警报，V 隐藏界面，L 切换血条，Esc 暂停存档。练习场与自由演练按 G 布兵。点击单位卡后在地图放置，Shift 连放，右键取消。</p>',
     [['返回',()=>activeGame?pauseGame():resume()],['军备档案',archive]])
@@ -8605,7 +8697,7 @@ function pauseGame(){toggleMap(false);
   modal(m?'远征 '+(scenario.stage+1)+'　'+op[0]:'战局暂停',
     '<p>'+factions[scenario.faction].name+'　对阵　'+factions[scenario.enemy].name+'　 /　'+clockText(game.time)+'</p>'+
     '<p><b>'+theatres[game.map].name+'</b>　'+theatres[game.map].story+'</p>'+missionText+
-    '<p>'+(game.practice?'自由演练中，未设胜负条件。':game.match===2?'摧毁敌军中枢。':'摧毁敌军中枢或取得 170 点控制分。')+'</p><p id="saveMessage"></p>',
+    '<p>'+victoryText()+'</p><p id="saveMessage"></p>',
     [['继续战斗',resume],['保存战局',save],['读取',readSlot(saveKey)&&loadBattle],['存档管理',slotMenu],['指南',guide],['重新开局',()=>start(scenario)],['主菜单',toTitle]])
 }
 function resume(){
@@ -8634,7 +8726,7 @@ function loadBattle(){
 }
 function chooseBattle(){
   const mode=$('mode').selectedIndex,n=mission();
-  return {size:mode===3||mode===10?0:+$('fieldSize').value,allies:mode>=7&&mode<=9?mode-6:0,tutorial:mode===10,faction:chosen,level:$('level').selectedIndex,enemy:$('foe').selectedIndex,map:$('theatre').selectedIndex,match:mode===3?operations[n][2]:mode>=4?0:mode,rush:mode===5,practice:mode===4||mode===6,range:mode===6,run:mode===3,stage:n}
+  return {victory:$('victory').value||undefined,size:mode===3||mode===10?0:+$('fieldSize').value,allies:mode>=7&&mode<=9?mode-6:0,tutorial:mode===10,faction:chosen,level:$('level').selectedIndex,enemy:$('foe').selectedIndex,map:$('theatre').selectedIndex,match:mode===3?operations[n][2]:mode>=4?0:mode,rush:mode===5,practice:mode===4||mode===6,range:mode===6,run:mode===3,stage:n}
 }
 function briefing(){
   const sc=chooseBattle(),p=progress(),op=operations[sc.stage];
@@ -8669,7 +8761,8 @@ function results(){toggleMap(false);
   paused=true;
   const u=side(0),win=game.ended.winner===0,{faction,stage,run}=scenario;
   const p=progress(faction),finish=run&&win&&stage===operations.length-1;
-  const body='<p>'+game.ended.reason.replace('敌方',win?'敌方':'我方')+'　/　'+clockText(game.time)+'</p><p>摧毁 '+u.kills+'　采集 '+u.mined+'　控制分 '+floor(u.score)+' ∶ '+floor(side(1).score)+'</p><p>建造与研发支出 '+u.spent+'　设施接管 '+(u.captures||0)+'　老兵 '+reserve(0).filter(q=>q.rank).length+'　护送 '+(game.task?.deliveries||0)+'</p>';
+  const recap=scoring()?'控制分 '+floor(u.score)+' ∶ '+floor(side(1).score):!game.legacy?(victoryRule()==='buildings'?'剩余建筑 ':'剩余基地 ')+remainingObjectives(0)+' ∶ '+remainingObjectives(1):'';
+  const body='<p>'+game.ended.reason.replace('敌方',win?'敌方':'我方')+'　/　'+clockText(game.time)+'</p><p>摧毁 '+u.kills+'　采集 '+u.mined+ '　'+recap+'</p><p>建造与研发支出 '+u.spent+'　设施接管 '+(u.captures||0)+'　老兵 '+reserve(0).filter(q=>q.rank).length+'　护送 '+(game.task?.deliveries||0)+'</p>';
   const again=()=>start(scenario);
   if(win&&run&&stage<operations.length-1&&p.n===stage){
     const take=(funds,energy)=>{
@@ -8700,7 +8793,7 @@ function start(sc,data=null){toggleMap(false);
       if(sc.run)campaignSetup(sc);if(sc.rush)bridgehead();
       camera=sc.rush?{x:game.posts[1].x,y:game.posts[1].y-41,zoom:1.09}:{x:435,y:basepos(0).y-63,zoom:.97};groups={};
       let u=reserve(0).find(u=>u.kind===factions[sc.faction].ids[3])||buildingOf(0,11);selection([u.id]);
-      note(sc.rush?'桥头突击　/　Q 施放战术 · F2 全选':sc.practice?'自由演练　/　G 自由布兵':sc.match===2?'歼灭战　/　摧毁敌军中枢':'T 战略设施　/　Tab 战略图　/　控制两站获取 170 分取胜')
+      note(sc.practice?'自由演练　/　G 自由布兵':(sc.rush?'桥头突击　/　':'T 战略设施　/　Tab 战略图　/　')+victoryText())
     }
     lost=[];tracksList=[];effects=[];beams=[];wakes=[];sweeps=[];rings=[];lastEffects=0;
     tempo=1;cinema=false;labels=true;mouse.over=false;drag=null;shaking=0;orderMode='';drift=0;held.clear();
@@ -8750,6 +8843,9 @@ function initFront(){
  for(const [id,key,n] of [['mode','mode',1],['theatre','map',0],['fieldSize','size',1],['foe','enemy',1]]){
    const sel=$(id);sel.selectedIndex=clamp(parseInt(params.get(key)??n,10)||0,0,sel.options.length-1)
  }
+ const rule=params.get('win');
+ if(Object.hasOwn(victoryRules,rule))requestedVictory=rule;
+ $('victory').onchange=()=>{requestedVictory=$('victory').value;settings()};
  chosen=clamp(parseInt(params.get('f'),10)||0,0,11);
  $('fieldSize').onchange=()=>{$('fieldSize').dataset.user='1';settings()};
  $('mode').onchange=()=>{

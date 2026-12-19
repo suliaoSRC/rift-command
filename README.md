@@ -1,6 +1,6 @@
 # 裂境战线 · Rift Command
 
-**[点击进入游戏](https://suliaosrc.github.io/rift-command/?v=8497da34c855)**
+**[点击进入游戏](https://suliaosrc.github.io/rift-command/?v=0fe74044b282)**
 
 一款架空世界的中文单人即时战略游戏。选择十二国之一，建造基地、争夺中继站，指挥装甲部队、空天舰队、变形机甲和巨兽作战。
 
@@ -8,9 +8,20 @@
 
 ## 10 版 · 破浪行动
 
-[群岛 4 对 4](https://suliaosrc.github.io/rift-command/?v=8497da34c855&mode=9&size=2&map=24)　·　[山谷 4 对 4](https://suliaosrc.github.io/rift-command/?v=8497da34c855&mode=9&size=1&map=27)　·　[城市废墟 4 对 4](https://suliaosrc.github.io/rift-command/?v=8497da34c855&mode=9&size=3&map=28)　·　[多大陆 4 对 4](https://suliaosrc.github.io/rift-command/?v=8497da34c855&mode=9&size=3&map=30)
+[群岛 4 对 4](https://suliaosrc.github.io/rift-command/?v=0fe74044b282&mode=9&size=2&map=24)　·　[山谷 4 对 4](https://suliaosrc.github.io/rift-command/?v=0fe74044b282&mode=9&size=1&map=27)　·　[城市废墟 4 对 4](https://suliaosrc.github.io/rift-command/?v=0fe74044b282&mode=9&size=3&map=28)　·　[多大陆 4 对 4](https://suliaosrc.github.io/rift-command/?v=0fe74044b282&mode=9&size=3&map=30)
 
-选择国家后点「进入战区」。联军战由一名玩家与七名电脑指挥官同场作战。各方三支援军有独立工厂，阵营共享视野与胜负。占住两处中继站开始计分，达到 170 分或摧毁对方中枢获胜。
+选择国家、作战模式和胜利条件后点「进入战区」。4 对 4 由一名玩家和七名电脑指挥官同场作战。双方各有三支独立生产的援军，同一阵营共享视野与胜负。
+
+| 胜利条件 | 获胜方式 |
+| --- | --- |
+| 综合胜利 | 摧毁敌方中枢，或占领至少两座中继站并取得 170 分 |
+| [摧毁主基地](https://suliaosrc.github.io/rift-command/?v=0fe74044b282&mode=9&size=2&map=24&win=base) | 摧毁敌方中枢即胜 |
+| [摧毁全部基地](https://suliaosrc.github.io/rift-command/?v=0fe74044b282&mode=9&size=1&map=27&win=bases) | 联军战中需要击毁敌方中枢和各支援军的初始工厂 |
+| [摧毁全部建筑](https://suliaosrc.github.io/rift-command/?v=0fe74044b282&mode=9&size=2&map=28&win=buildings) | 摧毁敌方所有建筑，包括在建工地。中枢被毁后，地图以菱形标出该方剩余建筑 |
+
+除综合胜利外，中继站只提供矿石和战术充能。胜利条件会随战局存档。远征与训练保留既定目标，练习场和演练不判胜负。
+
+**连续建造**　按 B 或点击「建造」选择建筑，依次左键点击不同落点。建筑完工、临时缺矿、落点被占用时都会保留当前选择。右键、Esc 或再点一次建筑卡可结束连建。限建一座的设施放下后自动收起预览，保留当前页。
 
 战场共 32 张。雾礁群岛、银鳍环礁、风切山谷、熔铁裂谷、铸星城废墟、断电都心、双星陆桥和极昼三陆加入地图列表。小型 88×60、中型 110×75、大型 132×90、超大型 176×120 均可选择。36 关远征与指挥训练按原尺寸运行。
 
@@ -47,7 +58,7 @@
 
 - **桥头突击**　开场就能指挥部队作战。选择铸日联邦，选中「折戟」后按 F 切换形态。
 - **练习场**　自由放置 180 种机动单位，每批 1 至 24 个。布置我方和敌方，点击「开始交战」。敌方会还击，靶机保持停火。
-- **标准遭遇战**　从采矿和建造开始，摧毁敌军中枢或先拿到 170 点控制分。
+- **标准遭遇战**　从采矿和建造开始，开局可选综合胜利、摧毁主基地或摧毁全部建筑。
 
 | 操作 | 功能 |
 | --- | --- |
