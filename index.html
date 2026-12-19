@@ -153,10 +153,160 @@ h1{font-size:clamp(50px,6.8vw,116px);color:#f5f0dc;letter-spacing:.095em;font-we
 @keyframes loadWave{0%,100%{transform:scaleX(.3);opacity:.4}50%{transform:scaleX(1.4);opacity:1}}
 #stamp{max-width:81%;line-height:1.4}
 @media(max-width:1370px){#tabs small{display:none}#settings select{font-size:12px}}
+/* Instrument panels pick up the battlefield's steel, sand or ice tones. */
+body{cursor:var(--arrow,default)}
+button:not(:disabled),select:not(:disabled),#drillList button:not(:disabled){cursor:var(--ready,pointer)}
+:focus-visible{outline:2px solid var(--ice);outline-offset:1px}
+.pict,.seal{display:block;flex:none;width:21px;height:21px;pointer-events:none}
+#game{--plate:#192e32;--deck:#0d1c21;--rim:#466064;--glow:#89ecd6;--accent:#ffc270;--trim:#081317;--edge:#9eccc333}
+#game[data-zone=ice]{--plate:#1b3044;--deck:#0d1c2c;--rim:#486581;--glow:#a1e0ff;--accent:#ffcb75;--edge:#c9eaff3b}
+#game[data-zone=dune]{--plate:#423427;--deck:#211d19;--rim:#77644b;--glow:#b2f3d9;--accent:#ffd27e;--edge:#ffcd9336}
+#game[data-zone=ash]{--plate:#2c303b;--deck:#171c24;--rim:#585f71;--glow:#9bdce5;--accent:#ffae6e;--edge:#d9daff2b}
+#game header,#game footer{
+  background:linear-gradient(107deg,#ffffff05,transparent 24%,#0002 62%,#fff1 140%),repeating-linear-gradient(0deg,#0001 0 1px,transparent 1px 4px),linear-gradient(var(--plate),var(--deck) 70%,var(--trim));
+  border-color:var(--rim);isolation:isolate
+}
+#game header{gap:clamp(9px,1.25vw,24px);padding:0 1.1vw 0 0;box-shadow:inset 0 -1px var(--trim),inset 0 -3px var(--edge),0 3px 11px #0006}
+#game header .tag{height:100%;align-items:center;gap:10px;padding:0 24px 0 16px;background:linear-gradient(105deg,color-mix(in srgb,var(--sign) 22%,#0c161b),#0d181d);color:var(--sign);clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);border-left:4px solid var(--sign)}
+@media(min-width:1201px){#game header .tag{display:flex}}
+#emblem .seal{width:26px;height:26px}
+.meter{display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.meter b{letter-spacing:.3px;color:#fff6e0}.meter span{color:#bbc9c8;margin:0}
+.meter .pict{width:18px;height:18px}
+#meter-ore{color:var(--accent)}#meter-watt{color:var(--glow)}#meter-supply{color:#adc2e8}
+#posts{height:100%;padding:0 24px 0 25px;background:#0612199e;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,14px 100%)}
+#posts i{width:26px;height:20px;box-shadow:inset 0 -3px #09111c45,inset 0 1px #fff6}
+#timer{font:700 15px Consolas;color:var(--glow)}
+#game header button,#game #command button,#tabs button,#actions button,#queue button{
+  border:1px solid var(--rim);border-radius:1px;box-shadow:inset 0 1px var(--edge),0 1px 1px #0008;
+  background:linear-gradient(103deg,#ffffff06,transparent 70%),linear-gradient(var(--plate),var(--deck));color:#e3ede9;
+  transition:border-color 75ms,background-color 75ms
+}
+#game header button:hover,#game #command button:hover,#queue button:hover{color:var(--accent);border-color:var(--accent)}
+#game footer{gap:clamp(6px,.68vw,13px);padding:8px 10px 7px;box-shadow:0 -5px 15px #0006,inset 0 2px var(--edge),inset 0 4px #0003}
+#mapBox{display:flex;flex-direction:column;isolation:isolate;background:var(--trim);border:1px solid var(--rim);padding:3px;box-shadow:0 1px 2px #0008,inset 0 0 0 1px #0007}
+#mapBox:not(.expanded){width:clamp(180px,17.1vw,310px)}
+#mini{display:block;min-height:0;flex:1;height:0;border:0;box-shadow:0 0 0 1px var(--edge);touch-action:none}
+.radarHead{display:flex;align-items:center;color:var(--glow);font-size:11px;gap:5px;padding:0 0 3px 3px;line-height:1;letter-spacing:.8px}
+.radarHead .pict{width:16px;height:16px}#radarMark{color:var(--glow)}
+#mapToggle{display:flex;gap:5px;margin-left:auto;align-items:center;color:var(--accent);border:0;font-size:11px;padding:1px 4px;background:transparent;min-height:18px}
+#mapToggle:hover{color:#fff9db;background:var(--plate)}#mapToggle .pict{width:13px;height:13px}
+#mapToggle kbd,#command kbd{color:var(--accent);letter-spacing:0;font:700 11px Consolas}
+#mapBox.expanded{display:flex;position:fixed;top:48%;width:min(81vw,114vh);height:min(calc(46.3vw + 74px),79vh);padding:6px;background:var(--deck);border-color:var(--glow);box-shadow:0 0 0 120vmax #050911bd,0 0 25px #08131d}
+#mapBox.expanded:before{content:none}
+#mapBox.expanded .radarHead{padding:1px 3px 6px;font-size:15px;gap:9px}
+#mapBox.expanded #mapToggle{font-size:13px;padding:5px 8px}
+#mapBox.expanded #mini{width:100%;height:0;flex:1;image-rendering:auto}
+.radarKey{display:none;font:bold 12px 'Microsoft YaHei UI',sans-serif;gap:15px;align-items:center;color:#ff8561;padding:8px 5px 2px}
+.radarKey span:first-child{color:#74e4cd}.radarKey span:nth-child(2){color:#ace881}.radarKey span:nth-child(4){color:#ffd67a}.radarKey small{margin-left:auto;color:#cbdedb;letter-spacing:0}
+.expanded .radarKey{display:flex}
+#mapBox.expanded~*{pointer-events:none}#game:has(.expanded) #orderHint{z-index:5}
+#info{width:clamp(185px,17.5vw,320px);padding:10px 11px 7px;background:linear-gradient(100deg,#040e1444,#07121aaf),repeating-linear-gradient(0deg,transparent 0 15px,#b0f5ff0d 15px 16px),repeating-linear-gradient(90deg,transparent 0 15px,#b0f5ff0d 15px 16px),var(--deck);border-color:var(--rim);border-top:2px solid var(--sign);box-shadow:inset 0 0 14px #0610187a}
+#info:after{content:"";position:absolute;right:5px;bottom:4px;width:27px;height:5px;transform:skewX(-28deg);background:repeating-linear-gradient(90deg,var(--rim) 0 5px,transparent 5px 8px);pointer-events:none}
+#info .face{max-width:39%;height:clamp(55px,9.2vh,97px);margin:1px 9px 4px 0;filter:drop-shadow(1px 3px 1px #050d11)}
+#info h3{color:#fff7de;letter-spacing:1px;font-size:clamp(14px,1.25vw,20px)}
+#info p{line-height:1.5;color:#aec3c6;font-size:12px}
+#readout{color:var(--glow)!important;font:600 12px/1.25 Consolas,'Microsoft YaHei UI',sans-serif!important}
+#info .hp{height:5px;margin:7px 0;background:#36474a}
+#info .hp i{background:repeating-linear-gradient(90deg,transparent 0 10px,#0006 10px 11px),var(--glow)}
+#queue{padding-top:3px}#queue button{height:clamp(27px,4.25vh,44px)}
+#cards{gap:5px}
+#tabs{gap:4px;height:27px;border-bottom:1px solid var(--rim);overflow-y:hidden}
+#tabs button{flex:1 0 auto;font-size:13px;letter-spacing:1px;text-align:center;height:100%;padding:2px 6px 4px;line-height:1;background:transparent;color:#afc3c6;border:0;box-shadow:none}
+#tabs button:last-of-type{color:#ffcb80}
+#tabs button.active,#tabs button:hover{background:linear-gradient(0deg,#ffa94132,transparent 105%);color:var(--accent);box-shadow:inset 0 -3px var(--accent)}
+#tabs small{display:none}
+#actions{gap:4px;grid-template-columns:repeat(6,minmax(0,1fr))}
+#actions button{gap:clamp(3px,.5vw,9px);clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,0 100%);font-weight:600}
+#actions button .pict{width:clamp(18px,1.75vw,28px);height:clamp(18px,1.75vw,28px);color:var(--glow)}
+#actions button div{font-size:clamp(11px,.94vw,15px);text-wrap:balance}
+#actions button small{color:var(--accent);font-size:11px;font-weight:600;letter-spacing:0}
+#actions button img{filter:drop-shadow(1px 2px 1px #050b11)}
+#actions button:hover,#actions button[aria-pressed=true]{background:linear-gradient(120deg,#624829,#342a1e);border-color:var(--accent);color:#fff2c7;box-shadow:inset 0 -2px var(--accent)}
+#actions button:hover .pict{color:var(--accent)}
+#actions button.locked{color:#849195;filter:grayscale(.75)}
+#actions button.locked small{color:#b79076}
+#game #command{border-left:1px solid var(--rim);padding-left:8px;gap:4px;width:clamp(121px,11.8vw,210px)}
+#game #command button{display:flex;justify-content:center;align-items:center;gap:7px;padding:4px 5px;min-height:26px;line-height:1.1;font-size:13px}
+#command button .pict{width:17px;height:17px;color:var(--glow)}
+#game #command #power{min-height:36px;flex-direction:column;gap:2px;background:linear-gradient(105deg,#503b20,#1c211f);border-color:#98743f;color:var(--accent);font-size:15px}
+#game #command #power:hover{border-color:var(--accent)}
+#game #command #powerAlt{color:var(--glow)}
+#game #command #power small{font-size:11px;color:#ddd3af}
+#command #army kbd,#command #home kbd{width:16px}
+#notes{top:calc(var(--head) + 11px);left:12px}
+#notes div,#orderHint,#tip,#pointerReadout{background:linear-gradient(112deg,color-mix(in srgb,var(--deck) 92%,transparent),#091119e8);box-shadow:0 3px 9px #05081040;border-color:var(--accent);color:#e6ebe4}
+#notes .op{border-color:var(--glow);color:var(--glow)}#notes div{width:fit-content;max-width:70vw;font-size:12px;padding:6px 10px}
+#orderHint{color:var(--accent)}
+#tip{border:1px solid var(--rim);border-top:2px solid var(--accent)}
+#pointerReadout{position:absolute;top:var(--head);left:0;z-index:2;border-left:3px solid var(--glow);color:var(--glow);font:600 12px/24px 'Microsoft YaHei UI',sans-serif;letter-spacing:.2px;white-space:nowrap;padding:1px 10px;pointer-events:none}
+#pointerReadout[data-side=hostile]{border-color:#ff7358;color:#ffaf93}
+#pointerReadout[data-side=friend]{border-color:#abe375;color:#c0f1a6}
+#game.clean #pointerReadout,#game:has(.expanded) #pointerReadout{display:none}
+#pick button .seal{margin:0 4px;width:23px;height:23px}
+#pick button{background:linear-gradient(105deg,#1f313cd9,#0f171edb);box-shadow:inset 0 1px #bde2ff10;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,0 100%)}
+#pick button.active,#pick button:hover{background:linear-gradient(108deg,color-mix(in srgb,var(--sign) 22%,#101922),#101b23d6)}
+#settings{background:linear-gradient(100deg,#101b25ee,#141f27d6);box-shadow:0 9px 18px #040d1844,inset 0 2px #ffffff09;border-top:1px solid #6e858e;padding:15px 16px 16px;bottom:3.5vh}
+#settings label{color:#b9ccce;font-weight:600}
+#settings select{margin-top:7px;border:1px solid #3d555c;background:#0c1922;padding-left:7px;font-weight:500;font-variant-numeric:tabular-nums}
+#settings select:focus,#settings select:hover{border-color:var(--sign)}
+#settings #victory{color:#ffe0a2}
+#settings #begin{background:linear-gradient(100deg,#ffc760,#e09e41);box-shadow:inset 0 -4px #805b31,inset 0 2px #ffe5b0;clip-path:polygon(0 0,calc(100% - 13px) 0,100% 13px,100% 100%,0 100%)}
+#settings #begin:hover{background:#ffdf94}
+@media(max-width:1200px){
+  #game #command{width:116px}#game #command button{gap:4px;font-size:12px}
+  #info{padding:6px;width:175px}#info p{font-size:11px}
+  #tabs button{font-size:12px;padding:2px 5px}
+  #actions button div{font-size:11px}
+  .meter{gap:3px}#game header{padding-left:9px}
+  #posts{padding:0 16px;gap:6px}#posts span{font-size:11px}
+  #game.practice .meter span{display:none}
+}
+@media(max-width:1050px){
+  #actions button:has(.pict){gap:2px}#actions button:has(.pict) div{white-space:normal;line-height:1.15}
+  .meter span{display:none}#game header{gap:9px}
+  #game header button{font-size:11px;padding:5px}
+}
+@media(max-height:740px){
+  #info{padding:6px}#queue button{height:27px}#tabs{height:24px}
+  #settings{padding:9px 10px}#pick button{padding-block:7px}
+  #info .face{height:48%}
+}
+@media(max-width:960px){
+  #mapBox:not(.expanded){width:164px}#info{width:158px}
+  #mapToggle kbd{display:none}
+  #settings select{margin-top:3px}
+  #settings{padding:8px 9px;bottom:2vh}
+  #pick button{font-size:12px}#pick button .seal{margin:0;width:18px;height:18px}
+}
+@media(max-width:820px){
+  #actions{grid-template-columns:repeat(5,minmax(0,1fr))}
+  #tabs button{font-size:11px;padding-inline:4px;letter-spacing:0}
+  #posts span,.meter .pict{display:none}
+  #game #posts{padding:0 5px;clip-path:none}
+  #legend{display:none}
+  #menuTools{top:2vh}#menuTools button{padding:4px 5px;font-size:11px}
+}
+.squadGrid{margin-top:6px;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;max-height:calc(100% - 28px);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--rim) var(--deck)}
+.squadGrid button{position:relative;padding:1px;min-width:0;background:#ffffff07;border-color:var(--rim);height:clamp(34px,5.25vh,52px)}
+.squadGrid button:hover{border-color:var(--accent)}
+.squadGrid img{width:100%;height:100%;object-fit:contain}
+.squadGrid small{position:absolute;bottom:1px;right:0;color:#fff1c5;background:#08111fbb;font:700 11px Consolas;padding:0 2px}
+.unitStats{position:absolute;left:4%;bottom:11px;width:92%;display:flex;justify-content:space-between;border-top:1px solid var(--edge);padding-top:6px;font-size:11px;color:#abc6c8}
+.unitStats b{font:700 13px Consolas;color:var(--accent)}
+#info:has(.unitStats):after,#info:has(.squadGrid):after{display:none}
+#info:has(.unitStats) p:not(#readout),#info:has(#queue button) p:not(#readout){display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:1}
+#info:has(.unitStats) #readout{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+@media(max-height:680px),(max-width:1100px){.unitStats{bottom:5px;font-size:10px;padding-top:4px}.unitStats b{font-size:11px}.squadGrid{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1201px) and (min-height:741px){#info:has(.unitStats) p:not(#readout){-webkit-line-clamp:2}}
+
 </style></head>
 <body>
 <div id="game">
-<header><div class="tag" id="flag"></div><div><span style="color:#ffc978">◆ 矿石</span><b id="cash">0</b></div><div><span>电力</span><b id="watt"></b></div><div><span>补给</span><b id="supply"></b></div><div id="posts"></div><span id="timer" class="mono"></span><span id="drillState" hidden></span><button id="drillClock" hidden></button><button id="drillToggle" hidden>布兵 G</button><button id="speed">1×</button><button id="audio">音效</button><button id="pause">Ⅱ　菜单</button></header>
+<header><div class="tag"><i id="emblem"></i><strong id="flag"></strong></div>
+<div class="meter"><i id="meter-ore"></i><span>矿石</span><b id="cash">0</b></div>
+<div class="meter"><i id="meter-watt"></i><span>电力</span><b id="watt"></b></div>
+<div class="meter"><i id="meter-supply"></i><span>补给</span><b id="supply"></b></div><div id="posts"></div><span id="timer" class="mono"></span><span id="drillState" hidden></span><button id="drillClock" hidden></button><button id="drillToggle" hidden>布兵 G</button><button id="speed">1×</button><button id="audio">音效</button><button id="pause">Ⅱ　菜单</button></header>
 <canvas id="world"></canvas>
 <aside id="drill" hidden aria-label="练习场布兵">
 <div class="dr"><h3>练习场</h3><small id="drillTotal"></small><button id="drillClose" aria-label="收起布兵面板">×</button></div>
@@ -170,11 +320,13 @@ h1{font-size:clamp(50px,6.8vw,116px);color:#f5f0dc;letter-spacing:.095em;font-we
 <div class="dr"><button id="drillUndo">撤销上一批</button><button id="drillClear">清空布兵</button></div>
 </aside>
 <footer>
-<div id="mapBox"><canvas width="264" height="151" id="mini" title="Tab　展开战略地图"></canvas></div>
+<div id="mapBox"><div class="radarHead"><i id="radarMark"></i><strong id="fieldName"></strong><button id="mapToggle" aria-expanded="false" aria-keyshortcuts="Tab" title="展开或收起战略地图"></button></div>
+<canvas width="264" height="151" id="mini" aria-label="小地图，左键定位，右键指挥"></canvas>
+<div class="radarKey"><span>◆ 己方</span><span>◆ 友军</span><span>◆ 敌军</span><span>○ 富矿</span><small>左键定位　右键指挥</small></div></div>
 <div id="info"></div>
 <div id="cards"><nav id="tabs"></nav><div id="actions"></div></div>
 <div id="command"><button id="power"></button><button id="powerAlt"></button><button id="army">全选部队　F2</button><button id="home">返回基地　H</button></div>
-</footer><div id="notes"></div><div id="orderHint" hidden></div><div id="tip" hidden></div>
+</footer><div id="pointerReadout" hidden></div><div id="notes"></div><div id="orderHint" hidden></div><div id="tip" hidden></div>
 </div>
 <div id="menu"><canvas id="hero"></canvas>
 <div id="menuTools"><button id="rangeStart">练习场</button><button id="rush">桥头突击</button><button id="manual">作战指南</button><button id="codex">军备档案</button><button id="loadGame">快速读取</button><button id="slots">存档管理</button></div>
@@ -7290,13 +7442,16 @@ function hudWorld(list){
     px(g,x,y,a,b,'#67ffe51a');g.strokeStyle='#aafdeb';g.lineWidth=1;g.strokeRect(round(x)+.5,round(y)+.5,a,b)
   }
   if(game.practice&&orderMode==='deploy'&&mouse.over)drillPreview();
+  let placementReason='';
   if(orderMode==='build'&&mouse.over){
     const p=getWorld(mouse.x,mouse.y),d=T[buildKind],r=d.r,s=sprite(d.id,0,0,0,0,0,false,0,1,side(0).faction),a=mouse.x,b=mouse.y,reason=canBuild(0,d.id,p);
+    placementReason=reason;
     g.globalAlpha=.72;g.drawImage(s.image,round(a-s.ax*d.scale),round(b-s.ay*d.scale),round(s.width*d.scale),round(s.height*d.scale));g.globalAlpha=1;
     ellipse(g,a,b,r,r*SQUASH,reason?'#ff806d':'#8ae4cd',2);
     if(buildKind>=260)frontPlacement(g,p,buildKind);
     if(reason){px(g,a-72,b+23,144,19,'#191013bf');paintText(g,reason,a,b+37,'#ffb09b',11)}
   }
+  tacticalHover(placementReason,list);
   strategyHUD();
   if((orderMode==='power'||orderMode==='altPower')&&mouse.over){
     let r=tactics[side(0).faction+(orderMode==='altPower'?12:0)][1];
@@ -7327,7 +7482,7 @@ function drawMini(){
     mg.restore()
   }
   strategicMap(a,b);
-  mg.strokeStyle='#fff4c7';mg.lineWidth=1;mg.strokeRect(round(ox*a)+.5,round(oy/SQUASH*b)+.5,round(w*a)-1,round(h/SQUASH*b)-1)
+  radarOverlay(a,b)
 }
 let pausedView=null;
 // Draw from a pair of fixed-step snapshots. Logic, hit testing and saved orders
@@ -7968,9 +8123,9 @@ function renderActions(){
   if(!$('tabs').querySelector('small')){const short=document.createElement('small');$('tabs').append(short)}
   $('tabs').querySelector('small').textContent=panel===2?factions[s.faction].factory+'　/　Shift 连产':panel===3?factions[s.faction].name+'　/　空运港':'A 攻击移动　/　Shift 连令';
   const add=(txt,face,sub,hint,action,locked=false)=>{
-    const b=document.createElement('button');b.innerHTML=face+'<div>'+txt+(sub?'<small>'+sub+'</small>':'')+'</div>';
+    const b=document.createElement('button');b.innerHTML=(face.startsWith('<b>')?hudIcon(hudPaths[txt]?txt:txt==='停止维修'||txt==='残血'?'维修':txt==='集结空运'?'空军':txt==='发射导弹'?'战略导弹':'power'):face)+'<div>'+txt+(sub?'<small>'+sub+'</small>':'')+'</div>';
     if(typeof locked==='function')b.unavailable=locked;else b.className=locked?'locked':'';b.setAttribute('aria-label',txt);tooltip(b,hint);
-    b.onclick=e=>{b.blur();$('tip').hidden=true;action(e);uiKey=''};el.append(b);return b
+    b.onclick=e=>{b.blur();$('tip').hidden=true;action(e);if(!paused)uiKey=''};el.append(b);return b
   };
   const production=(q,k)=>{
     const x=T[k],why=()=>queueReason(q,k);add(x.name,icon(k),'◆ '+x.cost,()=>detail(k)+(why()?'<br>'+why():'')+'<br>Shift 点击连续生产，最多 5 个',e=>{
@@ -8020,10 +8175,12 @@ function renderActions(){
     if(u&&d.building){
       add('集结点','<b>⚑</b>','右键','新部队生产后自动前往集结点',()=>setOrder('rally'));
       add(u.repairing?'停止维修':'维修','<b>＋</b>','3 ◆/秒','每秒修复 27 耐久。受击时暂停。',()=>command('repair'));
-      add('扩建','<b>▤</b>','','放置新建筑（快捷键 B）',()=>panel=1)
+      add('扩建','<b>▤</b>','','放置新建筑（快捷键 B）',()=>panel=1);
+      if(selected.length===1&&u.team===0&&u.kind!==10&&!u.drillBatch&&d.cost)
+        add(u.build?'取消施工':'出售建筑',hudIcon('出售'),'','按施工进度和当前耐久退还部分矿石。点击查看金额。',()=>confirmSale(u))
     }else{
       const moves=[['move','移动','M','➤','遇袭可还击，保持原路线，不追敌'],['attackMove','攻击移动','A','⌖','行军时主动交战'],['hold','固守','D','▣','原地还击，不追击射程外的敌军'],['idle','停止','S','■','清空指令，遇袭时可短距离追击'],['patrol','巡逻','P','⇄','往返巡逻，沿途迎敌']];
-      for(let [id,title,k,mark,desc] of moves)add(title,'<b>'+mark+'</b>',k,desc,()=>command(id));
+      for(let [id,title,k,mark,desc] of moves)add(title,hudIcon(id),k,desc,()=>command(id));
       add('护航','<b>⛨</b>','E','选择友方载具或建筑。工程车会随行修理。',()=>command('escort'));
       if(list.some(u=>info(u).engineer)&&sector().biome===0)add('断桥 / 修复','<b>▥</b>','X','工程车靠近桥头，桥中央无人时可爆破。再次施工修复，或等待 45 秒。',()=>command('bridge'));
       if(list.some(u=>info(u).capacity))add('卸载','<b>⇣</b>','U','释放舱内单位。选轻车右键运输艇可登船。',()=>command('unload'));
@@ -8087,10 +8244,9 @@ function hud(refresh=true){
     if(!u&&game.practice)el.innerHTML='<h3>自由演练</h3><p>按 G 调出布兵面板。点击单位卡，再点地图放置。</p><p>双方部队均可选取，靶机不还击。</p>';
     else if(!u)el.innerHTML='<h3>'+theatres[game.map].name+'</h3><p>'+victoryText()+'</p><p>左键框选　右键指挥</p>';
     else if(n.length>1){
-      let count={};for(let a of n)count[a.kind]=(count[a.kind]||0)+1;
-      el.innerHTML='<h3>'+(u.team?'敌方 · ':'')+'编队　'+n.length+'</h3><p>'+Object.keys(count).map(k=>T[k].name+' ×'+count[k]).join('　')+'</p><p>Ctrl + 数字　保存编队</p>'
+      squadCards(el,n)
     }else{
-      el.innerHTML=icon(u.kind,side(u.team).faction).replace('<img','<img class="face"')+'<h3>'+(u.team?'敌方 · ':'')+(u.kind===11?cfg.factory:d.name)+'</h3><p>'+d.role+'</p><div class="hp"><i></i></div><p id="readout"></p><div id="queue"></div>';
+      el.innerHTML=icon(u.kind,side(u.team).faction).replace('<img','<img class="face"')+'<h3>'+(u.team?'敌方 · ':'')+(u.kind===11?cfg.factory:d.name)+'</h3><p>'+d.role+'</p><div class="hp"><i></i></div><p id="readout"></p><div id="queue"></div>'+unitStats(u);
       for(let [j,q] of u.queue.entries()){
         const btn=document.createElement('button');btn.innerHTML=(q.tech?'研':icon(q.kind))+'<i></i>';btn.title='取消 '+(q.tech?tech[q.kind]:T[q.kind]).name;
         btn.onclick=()=>{cancel(u,j);uiKey=''};$('queue').append(btn)
@@ -8107,10 +8263,10 @@ function hud(refresh=true){
 function pointerPos(e){
   const b=cv.getBoundingClientRect();mouse.x=clamp(round((e.clientX-b.left)*w/b.width),0,w-1);mouse.y=clamp(round((e.clientY-b.top)*h/b.height),0,h-1);mouse.over=true
 }
-function clicked(){
+function clicked(candidates=game.units){
   const q=byId(hitId[mouse.y*w+mouse.x]);
   if(q&&visibleUnit(q))return q;
-  return game.units.find(u=>{if(!visibleUnit(u))return false;const a=sizeOf(u);return hypot(mouse.x-a.x,(mouse.y-a.y)/SQUASH)<a.r})
+  return candidates.find(u=>{if(u.site||!visibleUnit(u))return false;const a=sizeOf(u);return hypot(mouse.x-a.x,(mouse.y-a.y)/SQUASH)<a.r})
 }
 function groundClick(p,q,e){
   if(game.practice&&orderMode==='deploy'){drillPlace(p,e.shiftKey);return}
@@ -8130,7 +8286,7 @@ function groundClick(p,q,e){
   if(orderMode==='escort'||!orderMode&&q&&q.team===byId(selected[0])?.team&&q.id!==selected[0]){
     if(!q||q.team!==byId(selected[0])?.team){note('请指定友军');return}
     for(const u of mineSelected())if(q!==u&&!info(u).building){
-      const mode=orderMode!=='escort'&&info(q).capacity&&!info(u).heavy&&!isAir(u)&&!info(u).worker&&!info(u).capacity?'board':'escort';
+      const mode=orderMode!=='escort'&&canEmbark(u,q)?'board':'escort';
       assign(u,mode,v2(q.x,q.y),q.id,e.shiftKey)
     }
     for(const z of mineSelected())if(info(z).building)z.rally=p;
@@ -8147,22 +8303,26 @@ function groundClick(p,q,e){
 function bindGame(){
   cv.oncontextmenu=minimap.oncontextmenu=e=>e.preventDefault();
   cv.onpointermove=e=>{
+    if(mapOpen()){mouse.over=false;return}
     pointerPos(e);if(!drag||paused)return;
-    if(drag.button===1){
+    if(drag.button===2&&!drag.box&&hypot(mouse.x-drag.x,mouse.y-drag.y)>5)drag.box=true;
+    if(drag.button===1||drag.button===2&&drag.box){
       camera.x-=(mouse.x-drag.x);camera.y-=(mouse.y-drag.y)/SQUASH;drag.x=mouse.x;drag.y=mouse.y
-    }else if(hypot(mouse.x-drag.x,mouse.y-drag.y)>4)drag.box=true
+    }else if(drag.button===0&&hypot(mouse.x-drag.x,mouse.y-drag.y)>4)drag.box=true
   };
   cv.onpointerleave=()=>mouse.over=false;
   cv.onpointerdown=e=>{
     if(paused||!activeGame)return;
+    if(mapOpen()){toggleMap(false);return}
     if($('drill').contains(document.activeElement))document.activeElement.blur();
     pointerPos(e);cv.setPointerCapture(e.pointerId);
-    if(e.button===2){if(orderMode){orderMode='';return}groundClick(getWorld(mouse.x,mouse.y),clicked(),e);return}
+    if(e.button===2&&orderMode){orderMode='';drag=null;return}
     drag={button:e.button,x:mouse.x,y:mouse.y,box:false}
   };
   cv.onpointerup=e=>{
     if(!drag||paused)return;
     pointerPos(e);const start=drag;drag=null;
+    if(start.button===2&&!start.box){groundClick(getWorld(start.x,start.y),clicked(),e);return}
     if(start.button!==0)return;
     const q=clicked(),p=getWorld(mouse.x,mouse.y);
     if(orderMode){groundClick(p,q,e);return}
@@ -8182,14 +8342,27 @@ function bindGame(){
     }else if(e.pointerType==='touch'&&selected.length){groundClick(p,q,e);return}
     selection(e.shiftKey?[...selected.filter(id=>!ids.includes(id)),...ids.filter(id=>!selected.includes(id))]:ids,true)
   };
-  cv.onlostpointercapture=()=>drag=null;
-  cv.onwheel=e=>{e.preventDefault();if(paused)return;camera.zoom=clamp(camera.zoom*(e.deltaY<0?1.15:1/1.15),.68,2.1);stageSize()};
+  cv.onlostpointercapture=cv.onpointercancel=()=>drag=null;
+  cv.onwheel=e=>{
+    e.preventDefault();if(paused||mapOpen())return;
+    pointerPos(e);
+    const ax=mouse.x/w-.5,ay=mouse.y/h-.5,oldW=w,oldH=h;
+    camera.zoom=clamp(camera.zoom*(e.deltaY<0?1.15:1/1.15),.68,2.1);
+    stageSize();camera.x+=(oldW-w)*ax;camera.y+=(oldH-h)*ay/SQUASH;
+    pointerPos(e)
+  };
+  bind('mapToggle',()=>toggleMap());
   function miniClick(e){
-    if(e.button===2&&orderMode==='build'){orderMode='';return}
-    const r=minimap.getBoundingClientRect(),p=v2((e.clientX-r.left)*MW/r.width,(e.clientY-r.top)*MH/r.height);
+    if(paused||!activeGame||e.button===1)return;
+    if(e.button===2&&orderMode){orderMode='';return}
+    const r=minimap.getBoundingClientRect(),p=v2(clamp((e.clientX-r.left)*MW/r.width,0,MW-1),clamp((e.clientY-r.top)*MH/r.height,0,MH-1));
     if(e.button===2||orderMode)groundClick(p,null,e);else {jump(p);if(mapOpen())toggleMap(false)}
   }
-  minimap.onpointerdown=miniClick;minimap.onpointermove=e=>{if(e.buttons===1&&!orderMode)miniClick(e)};
+  minimap.onpointerdown=e=>{
+    if(e.button===0&&!mapOpen()&&!orderMode)minimap.setPointerCapture(e.pointerId);
+    miniClick(e)
+  };
+  minimap.onpointermove=e=>{if(e.buttons===1&&!orderMode&&minimap.hasPointerCapture(e.pointerId))miniClick(e)};
   bind('power',()=>setOrder('power'));bind('powerAlt',()=>setOrder('altPower'));bind('army',selectAll);bind('home',home);
   bind('speed',()=>{tempo=tempo===1?1.5:tempo===1.5?2:tempo===2?4:tempo===4?.75:1;$('speed').textContent=tempo+'×'});
   bind('audio',()=>{audioOn=!audioOn;$('audio').textContent=audioOn?'音效':'静音';voice('select')});
@@ -8237,7 +8410,7 @@ function keyDown(e){if(activeGame&&!paused&&e.code==="Escape"&&mapOpen()&&orderM
   if(mode)command(mode)
 }
 function cameraTick(dt){
-  if(drag)return;
+  if(drag||mapOpen())return;
   const edge=mouse.over?5:0;
   let dx=Number(held.has('ArrowRight')||edge&&mouse.x>=w-edge)-Number(held.has('ArrowLeft')||edge&&mouse.x<edge);
   let dy=Number(held.has('ArrowDown')||edge&&mouse.y>=h-edge)-Number(held.has('ArrowUp')||edge&&mouse.y<edge);
@@ -8247,6 +8420,8 @@ function cameraTick(dt){
 function mapOpen(){return $('mapBox').classList.contains('expanded')}
 function toggleMap(state=!mapOpen()){
  $('mapBox').classList.toggle('expanded',state);
+ $('mapToggle').setAttribute('aria-expanded',String(state));
+ $('mapToggle').innerHTML=(state?'收起':'战略图')+' <kbd>Tab</kbd>'+hudIcon(state?'shrink':'expand');
  const k=state?4:1;
  if(minimap.width!==264*k){minimap.width=264*k;minimap.height=151*k;mg.setTransform(k,0,0,k,0,0)}
  $('tip').hidden=true;
@@ -8447,6 +8622,214 @@ function bindDrill(){
 
 ;
 'use strict';
+// Cut metal pictograms. The game, menu and mouse pointers share the same symbols.
+const hudPaths={
+  ore:'M3 12 9 4h8l4 8-9 9zM3 12h18M9 4l-1 8 4 9 4-9-1-8',
+  watt:'M14 2 5 14h6l-1 8 9-13h-6z',supply:'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M8 5l9 4v4',
+  radar:'M12 12 20 4M18 12a6 6 0 1 1-6-6M21 10a9.2 9.2 0 1 1-7-7M11 12h2',
+  expand:'M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6',
+  shrink:'M4 10h6V4M14 4v6h6M20 14h-6v6M10 20v-6H4',
+  move:'M5 19 18 6M7 6h11v11M3 14l7-7M10 21l7-7',
+  attackMove:'M12 2v6m0 8v6M2 12h6m8 0h6M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M11 12h2',
+  hold:'M12 2 4 5v7l2 5 6 5 6-5 2-5V5zM9 8v6m6-6v6',
+  idle:'M8 3h8l5 5v8l-5 5H8l-5-5V8zM9 9h6v6H9z',
+  patrol:'M3 10a9 9 0 0 1 16-4l2 3M15 9h6V3M21 14a9 9 0 0 1-16 4l-2-3M9 15H3v6',
+  '护航':'M10 3 3 6v6l3 6 4 3 4-3 3-6V6zM17 9l4-2v6l-3 6M7 12l2 2 4-5',
+  '断桥 / 修复':'M2 12h6l2-3m4 1 2 2h6M5 9v10M19 9v10M14 2 9 10h5l-4 9',
+  '卸载':'M3 11v8h18v-8M12 3v12M7 10l5 5 5-5',
+  '机甲换形':'M2 5l7 3 3 5 3-5 7-3-3 9-7 6-7-6zM12 2l2 3-2 3-2-3z',
+  '全军':'M12 4 2 10m10-6 10 6M12 10 2 16m10-6 10 6M12 16l-6 4m6-4 6 4',
+  '基地':'M3 20v-8l5-3V6l4-3 4 3v3l5 3v8H3zM9 20v-6h6v6M12 7v3',
+  '维修':'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z','采矿':'M4 3q11 0 17 14L4 3zm9 8L3 21',
+  '集结点':'M6 21V3l14 4-14 5M3 21h7','扩建':'M2 20h20M4 20V9h7v11M11 20V4h9v16M14 8h3m-3 4h3',
+  '防空':'M12 2l2 8 8 5v2l-8-2v4l2 2H8l2-2v-4l-8 2v-2l8-5z',
+  '空军':'M12 2l2 8 8 5v2l-8-2v4l2 2H8l2-2v-4l-8 2v-2l8-5z',
+  '地面':'M3 12h18l1 4-3 3H5l-3-3zM6 12l2-6h7l2 6M15 7h7M6 15h12',
+  power:'M12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9z',
+  '战略导弹':'M9 17l-2-2 2-6 8-6h4v4l-6 8zM9 9H5l-3 5 6-1M15 15v4l-5 3 1-6M6 18l-3 3',
+  '出售':'M3 8h18v12H3zM7 8V5h10v3M3 12h18M10 11v3h4v-3'
+};
+function hudIcon(name){
+  const d=hudPaths[name]||hudPaths.power;
+  return '<svg class="pict" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round"><path d="'+d+'"/></svg>'
+}
+const seals=[
+ 'M12 1v5M4 4l3 3M1 12h5M23 12h-5M20 4l-3 3M7 12a5 5 0 0 1 10 0L12 22zM3 16l5 4m13-4-5 4',
+ 'M15 2C1 4 0 20 14 22l8-5C9 19 7 7 15 2zM18 4l2 4 3 1-4 1-1 4-1-4-3-1 3-1z',
+ 'M12 1v22M3 6l18 12m0-12L3 18M8 3l4 4 4-4M8 21l4-4 4 4M2 11l5 1-1 5M22 11l-5 1 1 5',
+ 'M4 4l5 2 3 6 3-6 5-2v10l-8 8-8-8zM2 2l4 10 6 4 6-4 4-10',
+ 'M2 12 12 3l10 9-10 9zM8 12l4-5 4 5-4 5zM2 5l4-3m16 3-4-3M2 19l4 3m16-3-4 3',
+ 'M2 10l10-7 10 7-10-3zM3 11l9 8 9-8-3 8-6 3-6-3zM12 8v8',
+ 'M3 4l9 5 9-5-5 8 5 8-9-5-9 5 5-8zM12 2v5m0 10v5',
+ 'M2 5l6 5 4-7 4 7 6-5-4 12H6zM6 21h12M9 13h6',
+ 'M12 2 2 8l3 10 7 4 7-4 3-10zM5 10l5 2-1 3-3-1M19 10l-5 2 1 3 3-1M12 18v3',
+ 'M12 2 6 12l6 10 6-10zM3 4v9l5 7M21 4v9l-5 7M10 12h4',
+ 'M3 6l9 4 9-4-3 9-6 6-6-6zM6 2l6 4 6-4M9 13l3 3 3-3',
+ 'M2 6l10-4 10 4-10 4zM4 9v7l8 6 8-6V9M12 10v12M8 13v3m8-3v3'
+];
+function insignia(i){
+  return '<svg class="seal" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="'+factions[i].color+'" stroke-width="1.9" stroke-linejoin="round"><path d="'+seals[i]+'"/></svg>'
+}
+function prepareInstruments(){
+  const shell=$('game'),region=sector(),style=region.style;
+  shell.dataset.zone=style===2||style===3||style===4||style===5?'ash':style===7||region.biome===2?'ice':region.biome===1?'dune':'coast';
+  shell.style.setProperty('--sign',factions[side(0).faction].color);
+  $('fieldName').textContent=theatres[game.map].name;
+  $('emblem').innerHTML=insignia(side(0).faction);
+  $('radarMark').innerHTML=hudIcon('radar');
+  $('mapToggle').innerHTML='战略图 <kbd>Tab</kbd>'+hudIcon('expand');
+  for(const key of ['ore','watt','supply'])$('meter-'+key).innerHTML=hudIcon(key);
+  $('army').innerHTML=hudIcon('全军')+'全选部队 <kbd>F2</kbd>';
+  $('home').innerHTML=hudIcon('基地')+'返回基地 <kbd>H</kbd>';
+  $('pointerReadout').hidden=true;
+}
+function pointerImage(path,color,fill='none',size=32){
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 32 32"><g stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'" stroke="#071018" stroke-width="4.8" fill="'+fill+'"/><path d="'+path+'" fill="'+fill+'" stroke="'+color+'" stroke-width="2"/></g></svg>';
+  return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")'
+}
+const pointerArt={
+  arrow:['M3 2 7 25 12 18 20 27 23 24 15 15 25 13Z','#ecfff6','#27535b',3,2],
+  ready:['M3 2 7 25 12 18 20 27 23 24 15 15 25 13Z','#fff2bb','#cc8327',3,2],
+  move:['M3 10l13 6 13-6M6 17l10 5 10-5M13 26l3 2 3-2','#8effdc'],
+  attack:['M5 16a11 11 0 1 0 22 0 11 11 0 1 0-22 0M16 2v9m0 10v9M2 16h9m10 0h9M15 16h2','#ff7155'],
+  select:['M4 11V4h7m10 0h7v7m0 10v7h-7m-10 0H4v-7M14 16h4','#91ffe0'],
+  build:['M5 8 16 3l11 5v15l-11 6-11-6zM11 16h10M16 11v10','#8effc3'],
+  block:['M4 16a12 12 0 1 0 24 0 12 12 0 1 0-24 0M8 8l16 16','#ff744f'],
+  mine:['M5 6q15 0 21 19L5 6zM17 15 5 27','#ffd267'],
+  repair:['M12 4h8v8h8v8h-8v8h-8v-8H4v-8h8z','#85ffcf','#174838'],
+  escort:['M16 3 5 7v10l4 6 7 6 7-6 4-6V7zM10 15l5 5 7-9','#8ddfff'],
+  board:['M5 15v11h22V15M16 4v15M10 13l6 6 6-6','#a0eaff'],
+  rally:['M16 29V3l13 5-13 5M11 28h10','#ffd26a',undefined,16,28],
+  map:['M5 11V5h6m10 0h6v6m0 10v6h-6m-10 0H5v-6M16 11v10M11 16h10','#fff4bc'],
+  power:['M16 2 20 12 30 16 20 20 16 30 12 20 2 16 12 12z','#ffce58'],
+  pan:['M16 3v26M3 16h26M11 8l5-5 5 5M8 11l-5 5 5 5M24 11l5 5-5 5M11 24l5 5 5-5','#d7f9ff'],
+};
+const tacticalPointers={};
+for(const [key,[d,c,fill,x=16,y=16]] of Object.entries(pointerArt)){
+  tacticalPointers[key]=pointerImage(d,c,fill)+' '+x+' '+y+', '+(key==='ready'?'pointer':'default')
+}
+document.documentElement.style.setProperty('--arrow',tacticalPointers.arrow);
+document.documentElement.style.setProperty('--ready',tacticalPointers.ready);
+minimap.style.cursor=tacticalPointers.map;
+function usePointer(kind){
+  if(cv.dataset.action===kind)return;
+  cv.dataset.action=kind;cv.style.cursor=tacticalPointers[kind]
+}
+function tacticalHover(blocked,list){
+  const box=$('pointerReadout');
+  if(!mouse.over||cinema||drag||mapOpen()){
+    if(!box.hidden)box.hidden=true;
+    usePointer(drag&&(drag.button===1||drag.button===2&&drag.box)?'pan':drag?.box?'select':'arrow');return
+  }
+  const first=byId(selected[0]),q=orderMode==='build'?null:clicked(list);
+  let key='arrow';
+  if(orderMode==='build')key=blocked?'block':'build';
+  else if(orderMode==='move'||orderMode==='patrol')key='move';
+  else if(orderMode==='attackMove'||orderMode==='missile')key='attack';
+  else if(orderMode==='mine'||orderMode==='escort'||orderMode==='rally')key=orderMode;
+  else if(orderMode)key='power';
+  else if(q&&first&&q.team!==first.team&&!info(first).building)key='attack';
+  else if(q&&first&&q.id!==first.id&&q.team===first.team&&!info(first).building){
+    key=canEmbark(first,q)?'board':info(first).engineer?'repair':'escort'
+  }else if(q&&controlsUnit(q))key='select';
+  else if(first&&info(first).worker){const p=getWorld(mouse.x,mouse.y);key=game.ore.some(o=>o.left>0&&distance(o,p)<62)?'mine':'move'}
+  else if(first)key=info(first).building?'rally':'move';
+  usePointer(key);
+  if(!q||orderMode||selected.includes(q.id)||!labels){
+    if(!box.hidden)box.hidden=true;return
+  }
+  const country=q.corps?game.columns[q.corps-1].nation:side(q.team).faction;
+  const name=q.kind===11?factions[country].factory:info(q).name;
+  const line=(q.corps?factions[country].name+' · ':q.team?'敌方 · ':'')+name+'　'+Math.ceil(q.hp)+' / '+round(maxHealth(q));
+  const y=mouse.y/h*cv.clientHeight;
+  if(box.textContent!==line)box.textContent=line;
+  const sideClass=q.team?'hostile':q.corps?'friend':'own';
+  if(box.dataset.side!==sideClass)box.dataset.side=sideClass;
+  box.hidden=false;
+  const x=mouse.x/w*innerWidth;
+  box.style.transform='translate('+round(clamp(x-73,7,innerWidth-240))+'px,'+round(y<48?y+21:y-45)+'px)';
+}
+
+function canEmbark(u,q){return info(q).capacity&&!info(u).heavy&&!isAir(u)&&!info(u).worker&&!info(u).capacity}
+function radarOverlay(a,b){
+  const large=mapOpen();
+  if(large){
+    mg.save();mg.strokeStyle='#c7ffe414';mg.lineWidth=.25;
+    mg.beginPath();
+    for(let i=1;i<8;i++){mg.moveTo(i*33,0);mg.lineTo(i*33,151)}
+    for(let i=1;i<5;i++){mg.moveTo(0,i*30.2);mg.lineTo(264,i*30.2)}
+    mg.stroke();mg.restore()
+  }
+  const alert=game.lastAlert;
+  if(alert&&game.alert>game.time){
+    const phase=(8+game.time-game.alert)%1;
+    ellipse(mg,alert.x*a,alert.y*b,5+phase*10,5+phase*10,'#ff704d',1.9-1.35*phase);
+    ellipse(mg,alert.x*a,alert.y*b,3,3,'#ffe1ad',.8)
+  }
+  for(const q of game.posts)if(q.contested)ellipse(mg,q.x*a,q.y*b,6,6,game.time%1<.5?'#ff7856':'#ffdf78',1.6);
+  for(const f of game.flights||[])if(f.strike&&f.team===1){
+    const r=6.5+2.5*cos(game.time*5);ellipse(mg,f.tx*a,f.ty*b,r,r,'#ff9c4b',1.2)
+  }
+  if(selected.length===1){
+    const u=byId(selected[0]),goal=u&&(u.rally||u.dest);
+    if(goal){
+      mg.setLineDash([2,2]);line(mg,u.x*a,u.y*b,goal.x*a,goal.y*b,'#fff09f',.64);mg.setLineDash([]);
+      ellipse(mg,goal.x*a,goal.y*b,2.3,2.3,'#ffe590',.75)
+    }
+  }
+  const x=round(ox*a)+.5,y=round(oy/SQUASH*b)+.5,r=round(w*a)-1,s=round(h/SQUASH*b)-1;
+  mg.strokeStyle='#070e1699';mg.lineWidth=large?1.25:2;mg.strokeRect(x,y,r,s);
+  mg.strokeStyle='#fffad9';mg.lineWidth=large?.48:1;mg.strokeRect(x,y,r,s);
+  for(const i of [0,1])for(const j of [0,1]){
+    const cx=x+r*i,cy=y+s*j;
+    mg.lineWidth=large?.86:1.6;mg.beginPath();mg.moveTo(cx+(i?-4:4),cy);mg.lineTo(cx,cy);mg.lineTo(cx,cy+(j?-4:4));mg.stroke()
+  }
+}
+
+function squadCards(el,list){
+  const team=list[0].team,types=new Map();
+  el.innerHTML='<h3>'+(team?'敌方 · ':'')+'编队　'+list.length+'</h3><div class="squadGrid"></div>';
+  for(const u of list){
+    if(!types.has(u.kind))types.set(u.kind,[]);
+    types.get(u.kind).push(u.id)
+  }
+  for(const [k,ids] of types){
+    const b=document.createElement('button');
+    b.innerHTML=icon(k,side(team).faction)+'<small>'+ids.length+'</small>';
+    b.title=T[k].name+' × '+ids.length+'　单击选中此类，Shift 点击移除此类';
+    b.setAttribute('aria-label',b.title);
+    b.onclick=e=>{selection(e.shiftKey?selected.filter(id=>!ids.includes(id)):ids,true);b.blur()};
+    el.lastChild.append(b)
+  }
+}
+function unitStats(u){
+  const d=info(u);
+  if(d.building)return '';
+  const stats=[['装甲',d.armor],['移速',d.speed],d.damage?['射程',round(rangeOf(u))]:d.capacity?['搭载',d.capacity]:['视野',d.sight]];
+  return '<div class="unitStats">'+stats.filter(x=>x[1]!=null).map(([k,v])=>'<span>'+k+' <b>'+v+'</b></span>').join('')+'</div>'
+}
+function confirmSale(u){
+  if(!u||u.team||u.corps||u.kind===10||u.hp<=0||!info(u).building||u.drillBatch)return;
+  if(!game.structures.some(b=>b!==u&&b.team===0&&b.hp>0)){note('最后一座建筑需要保留');return}
+  const d=info(u),action=u.build?'取消施工':'出售建筑';
+  const progress=clamp(u.build/d.time,0,1);
+  const refund=floor(d.cost*(.5+.5*progress)*min(1,u.hp/(maxHealth(u)*(1-progress*.82))));
+  const queued=u.queue.reduce((v,q)=>v+floor(q.cost*q.left/q.total),0);
+  paused=true;held.clear();drag=null;mouse.over=false;orderMode='';
+  modal(action,'<p>'+buildName(u.kind)+'　·　返还矿石 <b>◆ '+(refund+queued)+'</b></p><p>按施工进度和剩余耐久折算。'+(u.queue.length?'同时取消生产队列，退回剩余工时对应的 '+queued+' 矿石。':'')+'</p>',[
+    ['保留建筑',resume],
+    ['确认'+action,()=>{
+      side(0).cash+=refund+queued;
+      game.units=game.units.filter(q=>q!==u);delete game.index[u.id];
+      for(const k of Object.keys(groups))groups[k]=groups[k].filter(id=>id!==u.id);
+      rebuild();updateStats(0);vision();selection([]);pausedView=null;
+      note(action+' · 矿石 +'+(refund+queued));resume()
+    }]
+  ])
+}
+
+;
+'use strict';
 let chosen=0,scenario={},lastClock=0,drift=0,frozen=false,busy=false,menuAt=0;
 let saveKey='rift-ops-03';
 const slotKeys=[saveKey,saveKey+'-2',saveKey+'-3'];
@@ -8623,12 +9006,12 @@ function modal(title,content,buttons){
 }
 function guide(){
   modal('作战指南',
-    '<p><b>战略建设　T</b>　战略页可建 11 种设施。相位锻造解锁实验型兵工厂、反应堆和战略导弹井。工程车到河岸的青色标记旁修浮桥，双方都能通过。机场附近集结部队，点击机场的集结空运，再到已探明的落点左键下令。导弹井充能 88 秒，可打击已探明地区。反导中心自动保护周边 490 范围，断电时失效。</p><p><b>前线建设</b>　Tab 打开战略图，左键跳转、右键调兵。按 B 选择建筑，左键可连续放置，右键或 Esc 取消。限建一座的设施放置后自动收起预览。派工程车到外圈金环矿脉，先部署前线指挥站，再放置深钻井。近防棱镜能消解炮弹和火箭，连续齐射可耗尽电容。</p><p><b>01　建立补给</b>　两台矿车自动往返。按 H 回中枢追加矿车，B 放置建筑。信标塔扩充补给，风机供电。停电时生产减速、炮塔停火。点击队列可退还剩余工时对应的矿石。</p>'+
+    '<p><b>战略建设　T</b>　战略页可建 11 种设施。相位锻造解锁实验型兵工厂、反应堆和战略导弹井。工程车到河岸的青色标记旁修浮桥，双方都能通过。机场附近集结部队，点击机场的集结空运，再到已探明的落点左键下令。导弹井充能 88 秒，可打击已探明地区。反导中心自动保护周边 490 范围，断电时失效。</p><p><b>前线建设</b>　Tab 打开战略图，左键跳转、右键调兵。按 B 选择建筑，左键可连续放置，右键或 Esc 取消。限建一座的设施放置后自动收起预览。派工程车到外圈金环矿脉，先部署前线指挥站，再放置深钻井。近防棱镜能消解炮弹和火箭，连续齐射可耗尽电容。</p><p><b>01　建立补给</b>　两台矿车自动往返。按 H 回中枢追加矿车，B 放置建筑。信标塔扩充补给，风机供电。停电时生产减速、炮塔停火。点击队列可退还剩余工时对应的矿石。选中建筑后打开「指令」可维修、取消施工或出售，确认前会显示退款。</p>'+
     '<p><b>02　生产与科技</b>　地面工厂与空运港只生产本国军备。右键设置集结点。在「战区」选防御与工业设施，观测站的相位锻造解锁国家地标和进阶兵种，继续研发裂境协议可量产旗舰。</p>'+
     '<p><b>03　指挥军团</b>　左键点选、框选或双击同类。右键移动或集火。A 攻击移动，M 移动，D 固守，S 停止，P 巡逻。闲置单位遇袭会短距离追击，移动和固守时只在射程内还击。对地武器需要防空支援。Shift 连令，Ctrl + 数字编组，双按数字定位，F2 全军。</p>'+
     '<p><b>04　决战</b>　开局选择胜利条件。综合胜利可摧毁主基地或抢占两站取得 170 分。其余规则不计分，可指定摧毁主基地、联军全部基地或全部建筑。地图上的菱形标记进攻目标。Q 在视野内施放国家战术，F 切换折戟形态。先锋开局自带旗舰。</p>'+
     '<p><b>05　护航与战场</b>　E 点击友军护航，工程车会自动抢修。选轻车右键运输艇登船，选船按 U 卸载。在峡湾桥头，工程车按 X 断桥或修复。地面部队靠近中立设施 5 秒可接管。J 筛出伤员，K 筛出防空，滚动指令面板查看更多。W 施放第二战术，与 Q 共用能量。击破 2、4、7 个目标可晋升。</p>'+
-    '<p><b>06　视角</b>　中键拖动、方向键、推边或点小地图。滚轮缩放，空格跳到警报，V 隐藏界面，L 切换血条，Esc 暂停存档。练习场与自由演练按 G 布兵。点击单位卡后在地图放置，Shift 连放，右键取消。</p>',
+    '<p><b>06　视角</b>　拖动右键或中键、按方向键、推边或点小地图。滚轮缩放，空格跳到警报，V 隐藏界面，L 切换血条，Esc 暂停存档。练习场与自由演练按 G 布兵。点击单位卡后在地图放置，Shift 连放，右键取消。</p>',
     [['返回',()=>activeGame?pauseGame():resume()],['军备档案',archive]])
 }
 const bookObserver=new IntersectionObserver(entries=>{
@@ -8791,14 +9174,14 @@ function start(sc,data=null){toggleMap(false);
     }else{
       battle(sc);alliances(sc);if(sc.tutorial){game.tutorial=true;game.assault=190;tutorialTick()}
       if(sc.run)campaignSetup(sc);if(sc.rush)bridgehead();
-      camera=sc.rush?{x:game.posts[1].x,y:game.posts[1].y-41,zoom:1.09}:{x:435,y:basepos(0).y-63,zoom:.97};groups={};
+      camera=sc.rush?{x:game.posts[1].x,y:game.posts[1].y-41,zoom:1.09}:{x:435,y:basepos(0).y-89,zoom:clamp((innerHeight-210)/670,.8,.97)};groups={};
       let u=reserve(0).find(u=>u.kind===factions[sc.faction].ids[3])||buildingOf(0,11);selection([u.id]);
       note(sc.practice?'自由演练　/　G 自由布兵':(sc.rush?'桥头突击　/　':'T 战略设施　/　Tab 战略图　/　')+victoryText())
     }
     lost=[];tracksList=[];effects=[];beams=[];wakes=[];sweeps=[];rings=[];lastEffects=0;
     tempo=1;cinema=false;labels=true;mouse.over=false;drag=null;shaking=0;orderMode='';drift=0;held.clear();
-    $('game').classList.remove('clean');$('speed').textContent='1×';
-    drillInit(!data);landscape();render();hud();$('loading').hidden=true;
+    $('game').classList.remove('clean');usePointer('arrow');$('speed').textContent='1×';
+    prepareInstruments();drillInit(!data);landscape();render();hud();$('loading').hidden=true;
     activeGame=true;busy=false;resume();voice('select')
   },35)
 }
@@ -8831,7 +9214,7 @@ function loop(now){
   render(min(.22,(now-lastView)/1000),clamp(drift/.05,0,1));lastView=now;hud(refresh);if(game.ended)results()
 }
 for(let [i,f] of factions.entries()){
-  const b=document.createElement('button');b.innerHTML='<i style="color:'+f.color+'"></i>'+f.name;
+  const b=document.createElement('button');b.innerHTML=insignia(i)+f.name;
   b.onclick=()=>{b.blur();choose(i)};$('pick').append(b);$('foe').add(new Option(f.name,String(i)))
 }
 for(let [i,a] of theatres.entries())$('theatre').add(new Option(a.name,String(i)));

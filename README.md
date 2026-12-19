@@ -1,6 +1,6 @@
 # 裂境战线 · Rift Command
 
-**[点击进入游戏](https://suliaosrc.github.io/rift-command/?v=0fe74044b282)**
+**[点击进入游戏](https://suliaosrc.github.io/rift-command/?v=cfb765591eab)**
 
 一款架空世界的中文单人即时战略游戏。选择十二国之一，建造基地、争夺中继站，指挥装甲部队、空天舰队、变形机甲和巨兽作战。
 
@@ -8,18 +8,22 @@
 
 ## 10 版 · 破浪行动
 
-[群岛 4 对 4](https://suliaosrc.github.io/rift-command/?v=0fe74044b282&mode=9&size=2&map=24)　·　[山谷 4 对 4](https://suliaosrc.github.io/rift-command/?v=0fe74044b282&mode=9&size=1&map=27)　·　[城市废墟 4 对 4](https://suliaosrc.github.io/rift-command/?v=0fe74044b282&mode=9&size=3&map=28)　·　[多大陆 4 对 4](https://suliaosrc.github.io/rift-command/?v=0fe74044b282&mode=9&size=3&map=30)
+[群岛 4 对 4](https://suliaosrc.github.io/rift-command/?v=cfb765591eab&mode=9&size=2&map=24)　·　[山谷 4 对 4](https://suliaosrc.github.io/rift-command/?v=cfb765591eab&mode=9&size=1&map=27)　·　[城市废墟 4 对 4](https://suliaosrc.github.io/rift-command/?v=cfb765591eab&mode=9&size=3&map=28)　·　[多大陆 4 对 4](https://suliaosrc.github.io/rift-command/?v=cfb765591eab&mode=9&size=3&map=30)
 
 选择国家、作战模式和胜利条件后点「进入战区」。4 对 4 由一名玩家和七名电脑指挥官同场作战。双方各有三支独立生产的援军，同一阵营共享视野与胜负。
 
 | 胜利条件 | 获胜方式 |
 | --- | --- |
 | 综合胜利 | 摧毁敌方中枢，或占领至少两座中继站并取得 170 分 |
-| [摧毁主基地](https://suliaosrc.github.io/rift-command/?v=0fe74044b282&mode=9&size=2&map=24&win=base) | 摧毁敌方中枢即胜 |
-| [摧毁全部基地](https://suliaosrc.github.io/rift-command/?v=0fe74044b282&mode=9&size=1&map=27&win=bases) | 联军战中需要击毁敌方中枢和各支援军的初始工厂 |
-| [摧毁全部建筑](https://suliaosrc.github.io/rift-command/?v=0fe74044b282&mode=9&size=2&map=28&win=buildings) | 摧毁敌方所有建筑，包括在建工地。中枢被毁后，地图以菱形标出该方剩余建筑 |
+| [摧毁主基地](https://suliaosrc.github.io/rift-command/?v=cfb765591eab&mode=9&size=2&map=24&win=base) | 摧毁敌方中枢即胜 |
+| [摧毁全部基地](https://suliaosrc.github.io/rift-command/?v=cfb765591eab&mode=9&size=1&map=27&win=bases) | 联军战中需要击毁敌方中枢和各支援军的初始工厂 |
+| [摧毁全部建筑](https://suliaosrc.github.io/rift-command/?v=cfb765591eab&mode=9&size=2&map=28&win=buildings) | 摧毁敌方所有建筑，包括在建工地。中枢被毁后，地图以菱形标出该方剩余建筑 |
 
 除综合胜利外，中继站只提供矿石和战术充能。胜利条件会随战局存档。远征与训练保留既定目标，练习场和演练不判胜负。
+
+**界面与鼠标**　左下角小地图可点击「战略图」或按 Tab 展开。左键定位，右键下令。基地目标用菱形标识，受袭地点有脉冲警报。战场上右键短按下令，拖动右键或中键平移，滚轮围绕鼠标缩放。悬停单位可看耐久，按 L 可关闭提示。
+
+**编队和设施**　框选后，在单位信息区点击某个兵种的图标单选该类，Shift 点击将该类移出当前选择。选中建筑，打开「指令」页可以维修、取消施工或出售。确认前会显示按进度、耐久和队列剩余工时折算的矿石。中枢和最后一座建筑会保留。
 
 **连续建造**　按 B 或点击「建造」选择建筑，依次左键点击不同落点。建筑完工、临时缺矿、落点被占用时都会保留当前选择。右键、Esc 或再点一次建筑卡可结束连建。限建一座的设施放下后自动收起预览，保留当前页。
 
